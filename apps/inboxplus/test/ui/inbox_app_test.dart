@@ -27,6 +27,27 @@ import 'package:inboxplus_storage/inboxplus_storage.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 void main() {
+  const phones = TargetPlatformVariant({
+    TargetPlatform.iOS,
+    TargetPlatform.android,
+  });
+  const desktops = TargetPlatformVariant({
+    TargetPlatform.macOS,
+    TargetPlatform.windows,
+    TargetPlatform.linux,
+  });
+  const windowsAndLinux = TargetPlatformVariant({
+    TargetPlatform.windows,
+    TargetPlatform.linux,
+  });
+  const allPlatforms = TargetPlatformVariant({
+    TargetPlatform.macOS,
+    TargetPlatform.windows,
+    TargetPlatform.linux,
+    TargetPlatform.android,
+    TargetPlatform.iOS,
+  });
+  const macOS = TargetPlatformVariant({TargetPlatform.macOS});
   const appleAccount = AccountRecord(
     id: 'imessage-local',
     platform: 'imessage',
@@ -69,10 +90,7 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     },
-    variant: TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    }),
+    variant: phones,
   );
 
   testWidgets(
@@ -136,10 +154,7 @@ void main() {
         bytes,
       );
     },
-    variant: TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    }),
+    variant: phones,
   );
 
   testWidgets(
@@ -247,7 +262,7 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     },
-    variant: TargetPlatformVariant({TargetPlatform.macOS}),
+    variant: macOS,
   );
 
   testWidgets('empty inbox offers account setup without sample conversations', (
@@ -294,7 +309,7 @@ void main() {
       disabledGroup.members.where((item) => item.label == 'Check for Updates…'),
       isEmpty,
     );
-  }, variant: TargetPlatformVariant({TargetPlatform.macOS}));
+  }, variant: macOS);
 
   testWidgets('phone opens a conversation and returns to the inbox', (
     tester,
@@ -444,11 +459,7 @@ void main() {
       expect(tester.takeException(), isNull);
       semantics.dispose();
     },
-    variant: TargetPlatformVariant({
-      TargetPlatform.macOS,
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-    }),
+    variant: desktops,
   );
 
   testWidgets('desktop account picker escapes and displays setup errors', (
@@ -472,7 +483,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ConnectAccountsDialog), findsNothing);
     expect(controller.cancelLoginCalls, 1);
-  }, variant: TargetPlatformVariant({TargetPlatform.macOS}));
+  }, variant: macOS);
 
   testWidgets(
     'desktop contact cards expose exact unlink and move actions at minimum size',
@@ -562,11 +573,7 @@ void main() {
       expect(tester.takeException(), isNull);
       semantics.dispose();
     },
-    variant: TargetPlatformVariant({
-      TargetPlatform.macOS,
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-    }),
+    variant: desktops,
   );
 
   testWidgets(
@@ -611,76 +618,62 @@ void main() {
       expect(tester.takeException(), isNull);
       semantics.dispose();
     },
-    variant: TargetPlatformVariant({
-      TargetPlatform.macOS,
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-    }),
+    variant: desktops,
   );
 
-  testWidgets(
-    'phone suggestions can be searched by identity ID',
-    (tester) async {
-      final controller = _FakeController(
-        conversations: [
-          for (final account in ['first', 'second'])
-            ConversationRecord(
-              route: ConversationRoute(account, 'chat'),
-              title: 'José Chen',
-              identityId: 'jose-account-123',
-              latestActivity: DateTime(2026, 11, 5),
-            ),
-        ],
-      );
-      await _pumpApp(tester, controller, size: const Size(390, 844));
-      await tester.tap(find.byKey(const Key('phone-tab-contacts')));
-      await tester.pumpAndSettle();
-      expect(find.text('SUGGESTED LINKS'), findsOneWidget);
-      await tester.enterText(find.byType(TextField), '  JOSE-ACCOUNT-123  ');
-      await tester.pumpAndSettle();
-      expect(find.text('SUGGESTED LINKS'), findsOneWidget);
-      expect(find.text('Link'), findsOneWidget);
-    },
-    variant: TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    }),
-  );
+  testWidgets('phone suggestions can be searched by identity ID', (
+    tester,
+  ) async {
+    final controller = _FakeController(
+      conversations: [
+        for (final account in ['first', 'second'])
+          ConversationRecord(
+            route: ConversationRoute(account, 'chat'),
+            title: 'José Chen',
+            identityId: 'jose-account-123',
+            latestActivity: DateTime(2026, 11, 5),
+          ),
+      ],
+    );
+    await _pumpApp(tester, controller, size: const Size(390, 844));
+    await tester.tap(find.byKey(const Key('phone-tab-contacts')));
+    await tester.pumpAndSettle();
+    expect(find.text('SUGGESTED LINKS'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '  JOSE-ACCOUNT-123  ');
+    await tester.pumpAndSettle();
+    expect(find.text('SUGGESTED LINKS'), findsOneWidget);
+    expect(find.text('Link'), findsOneWidget);
+  }, variant: phones);
 
   for (final width in [320.0, 390.0]) {
     for (final scale in [1.0, 2.0, 3.0]) {
-      testWidgets(
-        'phone suggestions fit accessible layout $width $scale',
-        (tester) async {
-          tester.platformDispatcher.textScaleFactorTestValue = scale;
-          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-          final controller = _FakeController(
-            conversations: [
-              for (final account in ['first', 'second'])
-                ConversationRecord(
-                  route: ConversationRoute(account, 'chat'),
-                  title: 'José Chen',
-                  identityId: 'same',
-                  latestActivity: DateTime(2026, 11, 5),
-                ),
-            ],
-          );
-          await _pumpApp(tester, controller, size: Size(width, 844));
-          await tester.tap(find.byKey(const Key('phone-tab-contacts')));
-          await tester.pumpAndSettle();
-          expect(find.text('Link'), findsOneWidget);
-          await tester.ensureVisible(find.text('Link'));
-          await tester.pumpAndSettle();
-          await tester.tap(find.text('Link'));
-          await tester.pumpAndSettle();
-          expect(controller.contacts.single.displayName, 'José Chen');
-          expect(tester.takeException(), isNull);
-        },
-        variant: TargetPlatformVariant({
-          TargetPlatform.iOS,
-          TargetPlatform.android,
-        }),
-      );
+      testWidgets('phone suggestions fit accessible layout $width $scale', (
+        tester,
+      ) async {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final controller = _FakeController(
+          conversations: [
+            for (final account in ['first', 'second'])
+              ConversationRecord(
+                route: ConversationRoute(account, 'chat'),
+                title: 'José Chen',
+                identityId: 'same',
+                latestActivity: DateTime(2026, 11, 5),
+              ),
+          ],
+        );
+        await _pumpApp(tester, controller, size: Size(width, 844));
+        await tester.tap(find.byKey(const Key('phone-tab-contacts')));
+        await tester.pumpAndSettle();
+        expect(find.text('Link'), findsOneWidget);
+        await tester.ensureVisible(find.text('Link'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Link'));
+        await tester.pumpAndSettle();
+        expect(controller.contacts.single.displayName, 'José Chen');
+        expect(tester.takeException(), isNull);
+      }, variant: phones);
     }
   }
 
@@ -734,38 +727,29 @@ void main() {
       expect(tester.takeException(), isNull);
       semantics.dispose();
     },
-    variant: TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    }),
+    variant: phones,
   );
 
-  testWidgets(
-    'desktop Contacts orders by names instead of internal ids',
-    (tester) async {
-      final controller = _FakeController(
-        contacts: [
-          ContactRecord(id: '000', displayName: 'Riley'),
-          ContactRecord(id: 'z', displayName: 'alex'),
-          ContactRecord(id: 'b', displayName: 'Émilie'),
-          ContactRecord(id: 'a', displayName: 'Maya'),
-        ],
-      );
-      await _pumpApp(tester, controller, size: const Size(900, 600));
-      await tester.tap(find.byTooltip('Contacts'));
-      await tester.pumpAndSettle();
-      final rows = ['z', 'b', 'a', '000']
-          .map((id) => tester.getTopLeft(find.byKey(Key('contact-row-$id'))).dy)
-          .toList();
-      expect(rows, orderedEquals([...rows]..sort()));
-      expect(tester.takeException(), isNull);
-    },
-    variant: TargetPlatformVariant({
-      TargetPlatform.macOS,
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-    }),
-  );
+  testWidgets('desktop Contacts orders by names instead of internal ids', (
+    tester,
+  ) async {
+    final controller = _FakeController(
+      contacts: [
+        ContactRecord(id: '000', displayName: 'Riley'),
+        ContactRecord(id: 'z', displayName: 'alex'),
+        ContactRecord(id: 'b', displayName: 'Émilie'),
+        ContactRecord(id: 'a', displayName: 'Maya'),
+      ],
+    );
+    await _pumpApp(tester, controller, size: const Size(900, 600));
+    await tester.tap(find.byTooltip('Contacts'));
+    await tester.pumpAndSettle();
+    final rows = ['z', 'b', 'a', '000']
+        .map((id) => tester.getTopLeft(find.byKey(Key('contact-row-$id'))).dy)
+        .toList();
+    expect(rows, orderedEquals([...rows]..sort()));
+    expect(tester.takeException(), isNull);
+  }, variant: desktops);
 
   testWidgets('new message submits the chosen account and recipient', (
     tester,
@@ -870,7 +854,7 @@ void main() {
     expect(controller.startedConversations.single.key, 'imessage-local');
     expect(controller.startedConversations.single.value, '+14155550101');
     expect(controller.sentDrafts, isEmpty);
-  }, variant: TargetPlatformVariant({TargetPlatform.macOS}));
+  }, variant: macOS);
 
   testWidgets(
     'new message refreshes Contacts access and preserves manual entry',
@@ -917,7 +901,7 @@ void main() {
       expect(controller.startedConversations, isEmpty);
       expect(controller.sentDrafts, isEmpty);
     },
-    variant: TargetPlatformVariant({TargetPlatform.macOS}),
+    variant: macOS,
   );
 
   testWidgets(
@@ -975,7 +959,7 @@ void main() {
       expect(controller.startedConversations, isEmpty);
       expect(tester.takeException(), isNull);
     },
-    variant: TargetPlatformVariant({TargetPlatform.macOS}),
+    variant: macOS,
   );
 
   testWidgets(
@@ -1012,11 +996,7 @@ void main() {
       expect(controller.sentDrafts, isEmpty);
       expect(tester.takeException(), isNull);
     },
-    variant: TargetPlatformVariant({
-      TargetPlatform.macOS,
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-    }),
+    variant: desktops,
   );
 
   testWidgets('Enter sends the draft and Shift Enter inserts a new line', (
@@ -1044,53 +1024,45 @@ void main() {
     expect(_composerText(tester), isEmpty);
   });
 
-  testWidgets(
-    'unknown conversation activity has no epoch date',
-    (tester) async {
-      final controller = _FakeController(
-        conversations: [
-          ConversationRecord(
-            route: const ConversationRoute('first', 'empty'),
-            title: 'Empty chat',
-            latestActivity: DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
-          ),
-          ConversationRecord(
-            route: const ConversationRoute('second', 'recent'),
-            title: 'Recent chat',
-            latestActivity: DateTime.now().subtract(const Duration(days: 1)),
-          ),
-        ],
-      );
-      await _pumpApp(tester, controller);
-      expect(find.text('1/1'), findsNothing);
-      final desktop = {
-        TargetPlatform.macOS,
-        TargetPlatform.windows,
-        TargetPlatform.linux,
-      }.contains(defaultTargetPlatform);
-      expect(find.text('1d'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('conversation-first-empty')));
-      await tester.pumpAndSettle();
-      if (desktop) {
-        expect(find.text('No recent messages'), findsOneWidget);
-        expect(find.text('Start the conversation'), findsNothing);
-        await tester.tap(find.byKey(const Key('desktop-rail-settings')));
-        await tester.pumpAndSettle();
-        expect(find.text('Connected'), findsOneWidget);
-        expect(find.text('Last message yesterday'), findsOneWidget);
-      } else {
-        expect(find.text('Start the conversation'), findsOneWidget);
-      }
-      expect(tester.takeException(), isNull);
-    },
-    variant: TargetPlatformVariant({
+  testWidgets('unknown conversation activity has no epoch date', (
+    tester,
+  ) async {
+    final controller = _FakeController(
+      conversations: [
+        ConversationRecord(
+          route: const ConversationRoute('first', 'empty'),
+          title: 'Empty chat',
+          latestActivity: DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+        ),
+        ConversationRecord(
+          route: const ConversationRoute('second', 'recent'),
+          title: 'Recent chat',
+          latestActivity: DateTime.now().subtract(const Duration(days: 1)),
+        ),
+      ],
+    );
+    await _pumpApp(tester, controller);
+    expect(find.text('1/1'), findsNothing);
+    final desktop = {
       TargetPlatform.macOS,
       TargetPlatform.windows,
       TargetPlatform.linux,
-      TargetPlatform.android,
-      TargetPlatform.iOS,
-    }),
-  );
+    }.contains(defaultTargetPlatform);
+    expect(find.text('1d'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('conversation-first-empty')));
+    await tester.pumpAndSettle();
+    if (desktop) {
+      expect(find.text('No recent messages'), findsOneWidget);
+      expect(find.text('Start the conversation'), findsNothing);
+      await tester.tap(find.byKey(const Key('desktop-rail-settings')));
+      await tester.pumpAndSettle();
+      expect(find.text('Connected'), findsOneWidget);
+      expect(find.text('Last message yesterday'), findsOneWidget);
+    } else {
+      expect(find.text('Start the conversation'), findsOneWidget);
+    }
+    expect(tester.takeException(), isNull);
+  }, variant: allPlatforms);
 
   testWidgets(
     'desktop account rows match the network wording and removal flow',
@@ -1187,11 +1159,7 @@ void main() {
         expect(find.byTooltip('Manage iMessage'), findsNothing);
       }
     },
-    variant: TargetPlatformVariant({
-      TargetPlatform.macOS,
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-    }),
+    variant: desktops,
   );
 
   test('file sizes follow the Finder wording', () {
@@ -1241,39 +1209,33 @@ void main() {
     }
   });
 
-  testWidgets(
-    'person conversation cards omit unknown activity dates',
-    (tester) async {
-      final controller = _FakeController(
-        conversations: [
-          ConversationRecord(
-            route: const ConversationRoute('first', 'empty'),
-            title: 'Empty chat',
-            latestActivity: DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
-            identityId: 'local-identity',
-          ),
-        ],
-        contacts: [
-          ContactRecord(
-            id: 'person',
-            displayName: 'Grouped person',
-            identities: const [IdentityLink('first', 'local-identity')],
-          ),
-        ],
-      );
-      await _pumpApp(tester, controller);
-      await tester.tap(find.text('Grouped person'));
-      await tester.pumpAndSettle();
-      expect(find.text('Rename person…'), findsOneWidget);
-      expect(find.textContaining('1970'), findsNothing);
-      expect(tester.takeException(), isNull);
-    },
-    variant: TargetPlatformVariant({
-      TargetPlatform.macOS,
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-    }),
-  );
+  testWidgets('person conversation cards omit unknown activity dates', (
+    tester,
+  ) async {
+    final controller = _FakeController(
+      conversations: [
+        ConversationRecord(
+          route: const ConversationRoute('first', 'empty'),
+          title: 'Empty chat',
+          latestActivity: DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+          identityId: 'local-identity',
+        ),
+      ],
+      contacts: [
+        ContactRecord(
+          id: 'person',
+          displayName: 'Grouped person',
+          identities: const [IdentityLink('first', 'local-identity')],
+        ),
+      ],
+    );
+    await _pumpApp(tester, controller);
+    await tester.tap(find.text('Grouped person'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rename person…'), findsOneWidget);
+    expect(find.textContaining('1970'), findsNothing);
+    expect(tester.takeException(), isNull);
+  }, variant: desktops);
 
   testWidgets(
     'same conversation id on different accounts keeps drafts separate',
@@ -1422,52 +1384,44 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-    'conversation actions mute and hide without deleting history',
-    (tester) async {
-      const route = ConversationRoute('first', 'alice');
-      final controller = _FakeController();
-      await _pumpApp(tester, controller, size: const Size(390, 844));
-      await tester.tap(find.byKey(const Key('conversation-first-alice')));
-      await tester.pumpAndSettle();
+  testWidgets('conversation actions mute and hide without deleting history', (
+    tester,
+  ) async {
+    const route = ConversationRoute('first', 'alice');
+    final controller = _FakeController();
+    await _pumpApp(tester, controller, size: const Size(390, 844));
+    await tester.tap(find.byKey(const Key('conversation-first-alice')));
+    await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Conversation actions'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('peek-mute')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Until I turn it back on'));
-      await tester.pumpAndSettle();
-      expect(controller.preferencesFor(route).isMuted, isTrue);
-      expect(controller.preferencesFor(route).mutedUntil, isNull);
+    await tester.tap(find.byTooltip('Conversation actions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('peek-mute')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Until I turn it back on'));
+    await tester.pumpAndSettle();
+    expect(controller.preferencesFor(route).isMuted, isTrue);
+    expect(controller.preferencesFor(route).mutedUntil, isNull);
 
-      await tester.tap(find.byTooltip('Conversation actions'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('peek-hide')));
-      await tester.pumpAndSettle();
-      expect(controller.preferencesFor(route).hiddenAt, isNotNull);
-      expect(
-        controller.conversations.any((item) => item.route == route),
-        isTrue,
-      );
-      await tester.tap(find.byKey(const Key('back-to-inbox')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('conversation-first-alice')), findsNothing);
+    await tester.tap(find.byTooltip('Conversation actions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('peek-hide')));
+    await tester.pumpAndSettle();
+    expect(controller.preferencesFor(route).hiddenAt, isNotNull);
+    expect(controller.conversations.any((item) => item.route == route), isTrue);
+    await tester.tap(find.byKey(const Key('back-to-inbox')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('conversation-first-alice')), findsNothing);
 
-      await tester.tap(find.byKey(const Key('phone-tab-settings')));
-      await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.text('Hidden conversations'), 200);
-      await tester.tap(find.text('Hidden conversations'));
-      await tester.pumpAndSettle();
-      expect(find.text('Alice'), findsOneWidget);
-      await tester.tap(find.text('Restore'));
-      await tester.pumpAndSettle();
-      expect(controller.preferencesFor(route).hiddenAt, isNull);
-    },
-    variant: TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    }),
-  );
+    await tester.tap(find.byKey(const Key('phone-tab-settings')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Hidden conversations'), 200);
+    await tester.tap(find.text('Hidden conversations'));
+    await tester.pumpAndSettle();
+    expect(find.text('Alice'), findsOneWidget);
+    await tester.tap(find.text('Restore'));
+    await tester.pumpAndSettle();
+    expect(controller.preferencesFor(route).hiddenAt, isNull);
+  }, variant: phones);
 
   testWidgets('editing a contact preserves a disconnected account identity', (
     tester,
@@ -1717,11 +1671,7 @@ void main() {
         (route: route, messageId: 'file-message', attachmentId: 'itinerary'),
       ]);
     },
-    variant: TargetPlatformVariant({
-      TargetPlatform.macOS,
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-    }),
+    variant: desktops,
   );
 
   testWidgets(
@@ -1775,11 +1725,7 @@ void main() {
       ]);
       expect(controller.downloadedAttachments, isEmpty);
     },
-    variant: TargetPlatformVariant({
-      TargetPlatform.macOS,
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-    }),
+    variant: desktops,
   );
 
   group('received remote image', () {
@@ -1894,11 +1840,7 @@ void main() {
       expect(tester.takeException(), isNull);
       semantics.dispose();
     },
-    variant: TargetPlatformVariant({
-      TargetPlatform.macOS,
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-    }),
+    variant: desktops,
   );
 
   testWidgets(
@@ -1959,11 +1901,7 @@ void main() {
       expect(controller.openedAttachments, hasLength(2));
       semantics.dispose();
     },
-    variant: TargetPlatformVariant({
-      TargetPlatform.macOS,
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-    }),
+    variant: desktops,
   );
 
   for (final platform in ['instagram', 'messenger']) {
@@ -2341,55 +2279,45 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     },
-    variant: TargetPlatformVariant({
-      TargetPlatform.macOS,
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-    }),
+    variant: desktops,
   );
 
-  testWidgets(
-    'desktop logo spins only its mark and keeps the tile upright',
-    (tester) async {
-      final controller = _FakeController();
-      await _pumpApp(tester, controller);
-      final logo = find.bySemanticsLabel('Inbox+ logo');
-      final artwork = find.descendant(of: logo, matching: find.byType(Image));
-      final tile = find.descendant(of: logo, matching: find.byType(ClipRRect));
-      expect(artwork, findsOneWidget);
-      expect(tile, findsOneWidget);
-      final markTransform = find.ancestor(
-        of: artwork,
-        matching: find.byKey(const Key('desktop-logo-mark')),
-      );
-      expect(markTransform, findsOneWidget);
-      expect(find.ancestor(of: tile, matching: markTransform), findsNothing);
-      await tester.tap(logo);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 250));
-      final rotation = tester.widget<Transform>(markTransform).transform;
-      expect(rotation.entry(0, 1).abs(), greaterThan(.01));
-      for (final transform in tester.widgetList<Transform>(
-        find.ancestor(of: tile, matching: find.byType(Transform)),
-      )) {
-        expect(transform.transform.entry(0, 1), 0);
-        expect(transform.transform.entry(1, 0), 0);
-      }
-      final background = tester.widget<ColoredBox>(
-        find.descendant(of: tile, matching: find.byType(ColoredBox)).first,
-      );
-      expect(background.color, Colors.black);
-      await tester.tap(logo);
-      await tester.pumpAndSettle();
-      expect(controller.sentDrafts, isEmpty);
-      expect(tester.takeException(), isNull);
-    },
-    variant: TargetPlatformVariant({
-      TargetPlatform.macOS,
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-    }),
-  );
+  testWidgets('desktop logo spins only its mark and keeps the tile upright', (
+    tester,
+  ) async {
+    final controller = _FakeController();
+    await _pumpApp(tester, controller);
+    final logo = find.bySemanticsLabel('Inbox+ logo');
+    final artwork = find.descendant(of: logo, matching: find.byType(Image));
+    final tile = find.descendant(of: logo, matching: find.byType(ClipRRect));
+    expect(artwork, findsOneWidget);
+    expect(tile, findsOneWidget);
+    final markTransform = find.ancestor(
+      of: artwork,
+      matching: find.byKey(const Key('desktop-logo-mark')),
+    );
+    expect(markTransform, findsOneWidget);
+    expect(find.ancestor(of: tile, matching: markTransform), findsNothing);
+    await tester.tap(logo);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+    final rotation = tester.widget<Transform>(markTransform).transform;
+    expect(rotation.entry(0, 1).abs(), greaterThan(.01));
+    for (final transform in tester.widgetList<Transform>(
+      find.ancestor(of: tile, matching: find.byType(Transform)),
+    )) {
+      expect(transform.transform.entry(0, 1), 0);
+      expect(transform.transform.entry(1, 0), 0);
+    }
+    final background = tester.widget<ColoredBox>(
+      find.descendant(of: tile, matching: find.byType(ColoredBox)).first,
+    );
+    expect(background.color, Colors.black);
+    await tester.tap(logo);
+    await tester.pumpAndSettle();
+    expect(controller.sentDrafts, isEmpty);
+    expect(tester.takeException(), isNull);
+  }, variant: desktops);
 
   testWidgets(
     'desktop logo honors reduced motion with a glow and no rotation',
@@ -2422,11 +2350,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     },
-    variant: TargetPlatformVariant({
-      TargetPlatform.macOS,
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-    }),
+    variant: desktops,
   );
 
   testWidgets(
@@ -2440,11 +2364,7 @@ void main() {
       expect(find.byKey(const Key('desktop-rail-inbox')), findsOneWidget);
       expect(find.byKey(const Key('desktop-rail-settings')), findsOneWidget);
     },
-    variant: TargetPlatformVariant({
-      TargetPlatform.macOS,
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-    }),
+    variant: desktops,
   );
 
   testWidgets(
@@ -2484,76 +2404,68 @@ void main() {
       expect(controller.sentDrafts, isEmpty);
       expect(tester.takeException(), isNull);
     },
-    variant: TargetPlatformVariant({
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-    }),
+    variant: windowsAndLinux,
   );
 
-  testWidgets(
-    'desktop Edit menu edits the draft and restores composer focus',
-    (tester) async {
-      var clipboard = '';
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+  testWidgets('desktop Edit menu edits the draft and restores composer focus', (
+    tester,
+  ) async {
+    var clipboard = '';
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          clipboard = (call.arguments as Map)['text'] as String;
+          return null;
+        }
+        return switch (call.method) {
+          'Clipboard.getData' => {'text': clipboard},
+          'Clipboard.hasStrings' => {'value': clipboard.isNotEmpty},
+          _ => null,
+        };
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         SystemChannels.platform,
-        (call) async {
-          if (call.method == 'Clipboard.setData') {
-            clipboard = (call.arguments as Map)['text'] as String;
-            return null;
-          }
-          return switch (call.method) {
-            'Clipboard.getData' => {'text': clipboard},
-            'Clipboard.hasStrings' => {'value': clipboard.isNotEmpty},
-            _ => null,
-          };
-        },
-      );
-      addTearDown(
-        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-          SystemChannels.platform,
-          null,
-        ),
-      );
-      final controller = _FakeController();
-      await _pumpApp(tester, controller);
-      await tester.tap(find.byKey(const Key('conversation-first-alice')));
-      await tester.pumpAndSettle();
-      final composer = find.byKey(const Key('message-composer'));
-      const draft = 'A draft to edit';
-      await tester.enterText(composer, draft);
-      await tester.pumpAndSettle();
-      await tester.pump(const Duration(milliseconds: 600));
-      await _chooseEditMenuItem(tester, 'Select All');
-      final field = tester.widget<TextField>(composer);
-      expect(
-        field.controller!.selection,
-        const TextSelection(baseOffset: 0, extentOffset: draft.length),
-      );
-      expect(field.focusNode!.hasFocus, isTrue);
-      expect(_composerText(tester), draft);
-      await _chooseEditMenuItem(tester, 'Copy');
-      expect(clipboard, draft);
-      expect(_composerText(tester), draft);
-      await _chooseEditMenuItem(tester, 'Cut');
-      expect(clipboard, draft);
-      expect(_composerText(tester), isEmpty);
-      await tester.pump(const Duration(milliseconds: 600));
-      await _chooseEditMenuItem(tester, 'Paste');
-      expect(_composerText(tester), draft);
-      await tester.pump(const Duration(milliseconds: 600));
-      await _chooseEditMenuItem(tester, 'Undo');
-      expect(_composerText(tester), isEmpty);
-      await _chooseEditMenuItem(tester, 'Redo');
-      expect(_composerText(tester), draft);
-      expect(field.focusNode!.hasFocus, isTrue);
-      expect(controller.sentDrafts, isEmpty);
-      expect(tester.takeException(), isNull);
-    },
-    variant: TargetPlatformVariant({
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-    }),
-  );
+        null,
+      ),
+    );
+    final controller = _FakeController();
+    await _pumpApp(tester, controller);
+    await tester.tap(find.byKey(const Key('conversation-first-alice')));
+    await tester.pumpAndSettle();
+    final composer = find.byKey(const Key('message-composer'));
+    const draft = 'A draft to edit';
+    await tester.enterText(composer, draft);
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 600));
+    await _chooseEditMenuItem(tester, 'Select All');
+    final field = tester.widget<TextField>(composer);
+    expect(
+      field.controller!.selection,
+      const TextSelection(baseOffset: 0, extentOffset: draft.length),
+    );
+    expect(field.focusNode!.hasFocus, isTrue);
+    expect(_composerText(tester), draft);
+    await _chooseEditMenuItem(tester, 'Copy');
+    expect(clipboard, draft);
+    expect(_composerText(tester), draft);
+    await _chooseEditMenuItem(tester, 'Cut');
+    expect(clipboard, draft);
+    expect(_composerText(tester), isEmpty);
+    await tester.pump(const Duration(milliseconds: 600));
+    await _chooseEditMenuItem(tester, 'Paste');
+    expect(_composerText(tester), draft);
+    await tester.pump(const Duration(milliseconds: 600));
+    await _chooseEditMenuItem(tester, 'Undo');
+    expect(_composerText(tester), isEmpty);
+    await _chooseEditMenuItem(tester, 'Redo');
+    expect(_composerText(tester), draft);
+    expect(field.focusNode!.hasFocus, isTrue);
+    expect(controller.sentDrafts, isEmpty);
+    expect(tester.takeException(), isNull);
+  }, variant: windowsAndLinux);
 
   testWidgets(
     'desktop Edit menu follows search focus without changing the draft',
@@ -2581,10 +2493,7 @@ void main() {
       expect(controller.sentDrafts, isEmpty);
       expect(tester.takeException(), isNull);
     },
-    variant: TargetPlatformVariant({
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-    }),
+    variant: windowsAndLinux,
   );
 
   testWidgets(
@@ -2632,10 +2541,7 @@ void main() {
       expect(controller.sentDrafts, isEmpty);
       expect(tester.takeException(), isNull);
     },
-    variant: TargetPlatformVariant({
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-    }),
+    variant: windowsAndLinux,
   );
 
   for (final playsReels in [false, true]) {
@@ -2797,7 +2703,7 @@ void main() {
       expect(find.textContaining('ignored=query'), findsNothing);
       expect(tester.takeException(), isNull);
     },
-    variant: TargetPlatformVariant({TargetPlatform.macOS}),
+    variant: macOS,
   );
 
   testWidgets('Reel quote navigation reveals an offscreen original', (
@@ -2851,7 +2757,7 @@ void main() {
     expect(tester.getCenter(original).dy, inInclusiveRange(60, 600));
     expect(controller.revealedMessages.single.messageId, 'original');
     expect(tester.takeException(), isNull);
-  }, variant: TargetPlatformVariant({TargetPlatform.macOS}));
+  }, variant: macOS);
 
   testWidgets(
     'outgoing messages label sending, sent, not sent and unconfirmed apart',
@@ -2891,13 +2797,7 @@ void main() {
       expect(find.text('Check delivery'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
-    variant: TargetPlatformVariant({
-      TargetPlatform.macOS,
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-      TargetPlatform.android,
-      TargetPlatform.iOS,
-    }),
+    variant: allPlatforms,
   );
 
   testWidgets(
@@ -2962,7 +2862,7 @@ void main() {
       expect(controller.sentDrafts, isEmpty);
       expect(tester.takeException(), isNull);
     },
-    variant: TargetPlatformVariant({TargetPlatform.macOS}),
+    variant: macOS,
   );
 
   testWidgets(
@@ -3018,7 +2918,7 @@ void main() {
       ));
       expect(tester.takeException(), isNull);
     },
-    variant: TargetPlatformVariant({TargetPlatform.macOS}),
+    variant: macOS,
   );
 
   testWidgets(
@@ -3111,11 +3011,7 @@ void main() {
       semantics.dispose();
       expect(tester.takeException(), isNull);
     },
-    variant: TargetPlatformVariant({
-      TargetPlatform.macOS,
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-    }),
+    variant: desktops,
   );
 
   testWidgets(
@@ -3193,7 +3089,7 @@ void main() {
     expect(colors.toSet(), hasLength(3));
     expect(colors.every((color) => color >= 0 && color <= 0xffffff), isTrue);
     expect(tester.takeException(), isNull);
-  }, variant: TargetPlatformVariant({TargetPlatform.macOS}));
+  }, variant: macOS);
 
   testWidgets('desktop retention picker names its setting and saves a choice', (
     tester,
@@ -3234,7 +3130,7 @@ void main() {
     expect(controller.preferenceChanges.single.key, 'messageRetentionDays');
     expect(controller.preferenceChanges.single.value, 30);
     handle.dispose();
-  }, variant: TargetPlatformVariant({TargetPlatform.macOS}));
+  }, variant: macOS);
 
   testWidgets(
     'desktop denied notifications show the system warning and preserve disabled choices',
@@ -3290,7 +3186,7 @@ void main() {
       );
       expect(controller.preferenceChanges, isEmpty);
     },
-    variant: TargetPlatformVariant({TargetPlatform.macOS}),
+    variant: macOS,
   );
 
   testWidgets(
@@ -3335,7 +3231,7 @@ void main() {
         isTrue,
       );
     },
-    variant: TargetPlatformVariant({TargetPlatform.macOS}),
+    variant: macOS,
   );
 
   for (final status in [
@@ -3394,11 +3290,7 @@ void main() {
         expect(controller.preferenceChanges, isEmpty);
         expect(tester.takeException(), isNull);
       },
-      variant: TargetPlatformVariant({
-        TargetPlatform.macOS,
-        TargetPlatform.windows,
-        TargetPlatform.linux,
-      }),
+      variant: desktops,
     );
   }
 
@@ -3440,7 +3332,7 @@ void main() {
       expect(toggle.onChanged, isNotNull);
       expect(controller.preferenceChanges, isEmpty);
     },
-    variant: TargetPlatformVariant({TargetPlatform.macOS}),
+    variant: macOS,
   );
 
   testWidgets(
@@ -3481,11 +3373,7 @@ void main() {
       expect(_composerText(tester), 'Keep the second draft');
       expect(controller.sentDrafts, isEmpty);
     },
-    variant: TargetPlatformVariant({
-      TargetPlatform.macOS,
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-    }),
+    variant: desktops,
   );
 
   testWidgets(
@@ -3515,11 +3403,7 @@ void main() {
       expect(controller.selectedRoute, route);
       expect(controller.sentDrafts, isEmpty);
     },
-    variant: TargetPlatformVariant({
-      TargetPlatform.macOS,
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-    }),
+    variant: desktops,
   );
 
   testWidgets(
@@ -3565,7 +3449,7 @@ void main() {
       expect(controller.selectedRoute, route);
       expect(tester.takeException(), isNull);
     },
-    variant: TargetPlatformVariant({TargetPlatform.macOS}),
+    variant: macOS,
   );
 
   testWidgets('desktop network filters list only networks with chats', (
@@ -3582,7 +3466,7 @@ void main() {
     expect(find.widgetWithText(TextButton, 'WhatsApp'), findsOneWidget);
     expect(find.widgetWithText(TextButton, 'Telegram'), findsOneWidget);
     expect(find.widgetWithText(TextButton, 'iMessage'), findsNothing);
-  }, variant: TargetPlatformVariant({TargetPlatform.macOS}));
+  }, variant: macOS);
 
   testWidgets('desktop network filters narrow linked person conversations', (
     tester,
@@ -3630,7 +3514,7 @@ void main() {
     );
     expect(find.byKey(const Key('message-composer')), findsOneWidget);
     expect(tester.takeException(), isNull);
-  }, variant: TargetPlatformVariant({TargetPlatform.macOS}));
+  }, variant: macOS);
 
   testWidgets(
     'desktop rename keeps the name on failure and saves without losing identities',
@@ -3669,7 +3553,7 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     },
-    variant: TargetPlatformVariant({TargetPlatform.macOS}),
+    variant: macOS,
   );
 
   testWidgets(
@@ -3976,64 +3860,56 @@ void main() {
     frame.image.dispose();
   });
 
-  testWidgets(
-    'Discord optional email fields allow token-only sign-in',
-    (tester) async {
-      final controller = _FakeController(accounts: [], conversations: []);
-      controller.login = const LoginState(
-        networkId: 'discord',
-        step: LoginStep.fields,
-        title: 'Connect Discord',
-        fields: [
-          LoginField(id: 'username', label: 'Email', optional: true),
-          LoginField(
-            id: 'password',
-            label: 'Password',
-            secret: true,
-            optional: true,
-          ),
-          LoginField(
-            id: 'token',
-            label: 'Session token (optional)',
-            secret: true,
-            optional: true,
-          ),
-        ],
-      );
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(body: ConnectAccountsDialog(controller: controller)),
+  testWidgets('Discord optional email fields allow token-only sign-in', (
+    tester,
+  ) async {
+    final controller = _FakeController(accounts: [], conversations: []);
+    controller.login = const LoginState(
+      networkId: 'discord',
+      step: LoginStep.fields,
+      title: 'Connect Discord',
+      fields: [
+        LoginField(id: 'username', label: 'Email', optional: true),
+        LoginField(
+          id: 'password',
+          label: 'Password',
+          secret: true,
+          optional: true,
         ),
-      );
-      await tester.pumpAndSettle();
-      final token = find.byKey(const ValueKey('discord-token'));
-      expect(
-        tester
-            .widget<TextField>(
-              find.descendant(of: token, matching: find.byType(TextField)),
-            )
-            .obscureText,
-        isTrue,
-      );
-      await tester.enterText(token, 'fixture-token');
-      await tester.ensureVisible(find.text('Continue'));
-      await tester.tap(find.text('Continue'));
-      await tester.pump();
-      expect(controller.submittedLoginFields.single, {
-        'username': '',
-        'password': '',
-        'token': 'fixture-token',
-      });
-      expect(tester.takeException(), isNull);
-    },
-    variant: TargetPlatformVariant({
-      TargetPlatform.macOS,
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-      TargetPlatform.android,
-      TargetPlatform.iOS,
-    }),
-  );
+        LoginField(
+          id: 'token',
+          label: 'Session token (optional)',
+          secret: true,
+          optional: true,
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: ConnectAccountsDialog(controller: controller)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final token = find.byKey(const ValueKey('discord-token'));
+    expect(
+      tester
+          .widget<TextField>(
+            find.descendant(of: token, matching: find.byType(TextField)),
+          )
+          .obscureText,
+      isTrue,
+    );
+    await tester.enterText(token, 'fixture-token');
+    await tester.ensureVisible(find.text('Continue'));
+    await tester.tap(find.text('Continue'));
+    await tester.pump();
+    expect(controller.submittedLoginFields.single, {
+      'username': '',
+      'password': '',
+      'token': 'fixture-token',
+    });
+    expect(tester.takeException(), isNull);
+  }, variant: allPlatforms);
 
   testWidgets(
     'WeChat displays the server QR image without WhatsApp pairing controls',
@@ -4065,336 +3941,267 @@ void main() {
       expect(find.text('Connect WeChat'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
-    variant: TargetPlatformVariant({
-      TargetPlatform.macOS,
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-      TargetPlatform.android,
-      TargetPlatform.iOS,
-    }),
+    variant: allPlatforms,
   );
 
-  testWidgets(
-    'phone filter menu shows unanswered chats and opens feedback',
-    (tester) async {
-      const alice = ConversationRoute('first', 'alice');
-      const bob = ConversationRoute('second', 'bob');
-      final controller = _FakeController(
-        messages: {
-          alice: [
-            MessageRecord(
-              id: 'a1',
-              route: alice,
-              body: 'Are you around?',
-              timestamp: DateTime(2026, 11, 4),
-              isOutgoing: false,
-            ),
-          ],
-          bob: [
-            MessageRecord(
-              id: 'b1',
-              route: bob,
-              body: 'Talk soon',
-              timestamp: DateTime(2026, 11, 4),
-              isOutgoing: true,
-            ),
-          ],
-        },
-      );
-      await _pumpApp(tester, controller, size: const Size(390, 844));
-      expect(find.byKey(const Key('inbox-search')), findsNothing);
-
-      await tester.tap(find.byKey(const Key('inbox-filter')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('filter-unanswered')));
-      await tester.pumpAndSettle();
-      await tester.tapAt(const Offset(370, 80));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('conversation-first-alice')), findsOneWidget);
-      expect(find.byKey(const Key('conversation-second-bob')), findsNothing);
-      expect(find.text('Unanswered'), findsOneWidget);
-
-      await tester.tap(find.byTooltip('Clear filters'));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('conversation-second-bob')), findsOneWidget);
-
-      await tester.tap(find.byKey(const Key('inbox-filter')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('filter-send-feedback')));
-      await tester.pumpAndSettle();
-      expect(
-        find.widgetWithText(FilledButton, 'Send feedback'),
-        findsOneWidget,
-      );
-      expect(tester.takeException(), isNull);
-    },
-    variant: TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    }),
-  );
-
-  testWidgets(
-    'phone logo spins only its mark and keeps the tile upright',
-    (tester) async {
-      await _pumpApp(tester, _FakeController(), size: const Size(390, 844));
-      final logo = find.bySemanticsLabel('Inbox+ logo');
-      final artwork = find.descendant(of: logo, matching: find.byType(Image));
-      final tile = find.descendant(of: logo, matching: find.byType(ClipRRect));
-      final mark = find.ancestor(
-        of: artwork,
-        matching: find.byKey(const Key('desktop-logo-mark')),
-      );
-      expect(mark, findsOneWidget);
-      expect(tester.getSize(logo).width, greaterThanOrEqualTo(44));
-      await tester.tap(logo);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 250));
-      expect(
-        tester.widget<Transform>(mark).transform.entry(0, 1).abs(),
-        greaterThan(.01),
-      );
-      for (final transform in tester.widgetList<Transform>(
-        find.ancestor(of: tile, matching: find.byType(Transform)),
-      )) {
-        expect(transform.transform.entry(0, 1), 0);
-        expect(transform.transform.entry(1, 0), 0);
-      }
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-    },
-    variant: TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    }),
-  );
-
-  testWidgets(
-    'phone shows unknown senders in the inbox',
-    (tester) async {
-      final controller = _FakeController(
-        conversations: [
-          _conversation('first', 'alice', 'Alice'),
-          ConversationRecord(
-            route: const ConversationRoute('first', 'stranger'),
-            title: 'Stranger',
-            latestActivity: DateTime(2026, 11, 4, 11),
-            isFromUnknownSender: true,
+  testWidgets('phone filter menu shows unanswered chats and opens feedback', (
+    tester,
+  ) async {
+    const alice = ConversationRoute('first', 'alice');
+    const bob = ConversationRoute('second', 'bob');
+    final controller = _FakeController(
+      messages: {
+        alice: [
+          MessageRecord(
+            id: 'a1',
+            route: alice,
+            body: 'Are you around?',
+            timestamp: DateTime(2026, 11, 4),
+            isOutgoing: false,
           ),
         ],
-      );
-      await _pumpApp(tester, controller, size: const Size(390, 844));
-      expect(
-        find.byKey(const Key('conversation-first-stranger')),
-        findsOneWidget,
-      );
-      await tester.tap(find.byKey(const Key('inbox-filter')));
-      await tester.pumpAndSettle();
-      expect(find.text('Unknown senders'), findsNothing);
-      expect(find.text('Hidden'), findsNothing);
-    },
-    variant: TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    }),
-  );
+        bob: [
+          MessageRecord(
+            id: 'b1',
+            route: bob,
+            body: 'Talk soon',
+            timestamp: DateTime(2026, 11, 4),
+            isOutgoing: true,
+          ),
+        ],
+      },
+    );
+    await _pumpApp(tester, controller, size: const Size(390, 844));
+    expect(find.byKey(const Key('inbox-search')), findsNothing);
 
-  testWidgets(
-    'phone appearance picks full themes from the Theme row',
-    (tester) async {
-      final controller = _FakeController();
-      await _pumpApp(tester, controller, size: const Size(390, 844));
-      await tester.tap(find.byKey(const Key('phone-tab-settings')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Appearance'));
-      await tester.pumpAndSettle();
-      expect(find.text('Theme colour'), findsNothing);
-      expect(find.text('All themes'), findsNothing);
-      await tester.scrollUntilVisible(find.text('Theme'), 200);
-      await tester.tap(find.text('Theme'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel('Night Swim theme'));
-      await tester.pumpAndSettle();
-      expect(
-        controller.preferenceChanges.last,
-        isA<MapEntry<String, Object>>()
-            .having((entry) => entry.key, 'key', 'themePreset')
-            .having((entry) => entry.value, 'value', 'nightSwim'),
-      );
-      expect(tester.takeException(), isNull);
-    },
-    variant: TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    }),
-  );
+    await tester.tap(find.byKey(const Key('inbox-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('filter-unanswered')));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(370, 80));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('conversation-first-alice')), findsOneWidget);
+    expect(find.byKey(const Key('conversation-second-bob')), findsNothing);
+    expect(find.text('Unanswered'), findsOneWidget);
 
-  testWidgets(
-    'phone settings offers one feedback entry',
-    (tester) async {
-      await _pumpApp(tester, _FakeController(), size: const Size(390, 844));
-      await tester.tap(find.byKey(const Key('phone-tab-settings')));
-      await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.text('Send feedback'), 200);
-      expect(find.text('Send feedback'), findsOneWidget);
-      expect(find.text('Report a problem'), findsNothing);
-      await tester.scrollUntilVisible(find.text('Open source licenses'), 200);
-      expect(find.text('Export diagnostics'), findsNothing);
-    },
-    variant: TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    }),
-  );
+    await tester.tap(find.byTooltip('Clear filters'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('conversation-second-bob')), findsOneWidget);
 
-  testWidgets(
-    'phone search opens from the header button',
-    (tester) async {
-      final controller = _FakeController();
-      await _pumpApp(tester, controller, size: const Size(390, 844));
-      await tester.tap(find.byKey(const Key('inbox-search-button')));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const Key('inbox-search')), 'Bob');
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('conversation-first-alice')), findsNothing);
-      expect(find.byKey(const Key('conversation-second-bob')), findsOneWidget);
-      await tester.tap(find.byTooltip('Close search'));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('inbox-search')), findsNothing);
-      expect(find.byKey(const Key('conversation-first-alice')), findsOneWidget);
-    },
-    variant: TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    }),
-  );
+    await tester.tap(find.byKey(const Key('inbox-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('filter-send-feedback')));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(FilledButton, 'Send feedback'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  }, variant: phones);
 
-  testWidgets(
-    'phone swipe right marks a conversation unread',
-    (tester) async {
-      final controller = _FakeController();
-      await _pumpApp(tester, controller, size: const Size(390, 844));
-      await tester.drag(
-        find.byKey(const Key('conversation-first-alice')),
-        const Offset(90, 0),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Unread'));
-      await tester.pumpAndSettle();
-      expect(
-        controller.unreadChanges.single.key,
-        controller.conversations.first.route,
-      );
-      expect(controller.unreadChanges.single.value, isTrue);
-    },
-    variant: TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    }),
-  );
+  testWidgets('phone logo spins only its mark and keeps the tile upright', (
+    tester,
+  ) async {
+    await _pumpApp(tester, _FakeController(), size: const Size(390, 844));
+    final logo = find.bySemanticsLabel('Inbox+ logo');
+    final artwork = find.descendant(of: logo, matching: find.byType(Image));
+    final tile = find.descendant(of: logo, matching: find.byType(ClipRRect));
+    final mark = find.ancestor(
+      of: artwork,
+      matching: find.byKey(const Key('desktop-logo-mark')),
+    );
+    expect(mark, findsOneWidget);
+    expect(tester.getSize(logo).width, greaterThanOrEqualTo(44));
+    await tester.tap(logo);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(
+      tester.widget<Transform>(mark).transform.entry(0, 1).abs(),
+      greaterThan(.01),
+    );
+    for (final transform in tester.widgetList<Transform>(
+      find.ancestor(of: tile, matching: find.byType(Transform)),
+    )) {
+      expect(transform.transform.entry(0, 1), 0);
+      expect(transform.transform.entry(1, 0), 0);
+    }
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  }, variant: phones);
 
-  testWidgets(
-    'phone favourites appear as a pinned row above the list',
-    (tester) async {
-      final controller = _FakeController();
-      await controller.setFavorite(controller.conversations.first.route, true);
-      await _pumpApp(tester, controller, size: const Size(390, 844));
-      expect(find.byKey(const Key('favorite-first-alice')), findsOneWidget);
-      expect(find.byKey(const Key('conversation-first-alice')), findsNothing);
-      await tester.tap(find.byKey(const Key('favorite-first-alice')));
-      await tester.pumpAndSettle();
-      expect(controller.selectedRoute, controller.conversations.first.route);
-    },
-    variant: TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    }),
-  );
-
-  testWidgets(
-    'phone long press on a message offers reply and reactions',
-    (tester) async {
-      const route = ConversationRoute('first', 'alice');
-      final controller = _FakeController(
-        canReply: true,
-        canReact: true,
-        messages: {
-          route: [
-            MessageRecord(
-              id: 'm1',
-              route: route,
-              body: 'Lunch at noon?',
-              timestamp: DateTime(2026, 11, 4),
-              isOutgoing: false,
-            ),
-          ],
-        },
-      );
-      await _pumpApp(tester, controller, size: const Size(390, 844));
-      await tester.tap(find.byKey(const Key('conversation-first-alice')));
-      await tester.pumpAndSettle();
-
-      await tester.longPress(find.text('Lunch at noon?'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Reply'));
-      await tester.pumpAndSettle();
-      expect(controller.draftFor(route)?.replyToMessageId, 'm1');
-
-      await tester.longPress(find.text('Lunch at noon?').first);
-      await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel('React with 👍'));
-      await tester.pumpAndSettle();
-      expect(controller.reactionCalls.single.emoji, '👍');
-      expect(tester.takeException(), isNull);
-    },
-    variant: TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    }),
-  );
-
-  testWidgets(
-    'phone attach menu picks photos or files',
-    (tester) async {
-      final controller = _FakeController();
-      await _pumpApp(tester, controller, size: const Size(390, 844));
-      await tester.tap(find.byKey(const Key('conversation-first-alice')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Attach'));
-      await tester.pumpAndSettle();
-      expect(
-        tester.getCenter(find.byKey(const Key('attach-files'))).dy,
-        lessThan(tester.getCenter(find.byKey(const Key('attach-photos'))).dy),
-      );
-      final ios = defaultTargetPlatform == TargetPlatform.iOS;
-      expect(
-        find.text(
-          ios
-              ? 'Documents from iCloud Drive or this iPhone'
-              : 'Documents from this phone or the cloud',
+  testWidgets('phone shows unknown senders in the inbox', (tester) async {
+    final controller = _FakeController(
+      conversations: [
+        _conversation('first', 'alice', 'Alice'),
+        ConversationRecord(
+          route: const ConversationRoute('first', 'stranger'),
+          title: 'Stranger',
+          latestActivity: DateTime(2026, 11, 4, 11),
+          isFromUnknownSender: true,
         ),
-        findsOneWidget,
-      );
-      expect(find.textContaining(ios ? 'the cloud' : 'iPhone'), findsNothing);
-      await tester.tap(find.byKey(const Key('attach-photos')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Attach'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('attach-files')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Attach'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Close attach menu'));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('attach-photos')), findsNothing);
-      expect(controller.stagedAttachments, [true, false]);
-      expect(tester.takeException(), isNull);
-    },
-    variant: TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    }),
-  );
+      ],
+    );
+    await _pumpApp(tester, controller, size: const Size(390, 844));
+    expect(
+      find.byKey(const Key('conversation-first-stranger')),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const Key('inbox-filter')));
+    await tester.pumpAndSettle();
+    expect(find.text('Unknown senders'), findsNothing);
+    expect(find.text('Hidden'), findsNothing);
+  }, variant: phones);
+
+  testWidgets('phone appearance picks full themes from the Theme row', (
+    tester,
+  ) async {
+    final controller = _FakeController();
+    await _pumpApp(tester, controller, size: const Size(390, 844));
+    await tester.tap(find.byKey(const Key('phone-tab-settings')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Appearance'));
+    await tester.pumpAndSettle();
+    expect(find.text('Theme colour'), findsNothing);
+    expect(find.text('All themes'), findsNothing);
+    await tester.scrollUntilVisible(find.text('Theme'), 200);
+    await tester.tap(find.text('Theme'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Night Swim theme'));
+    await tester.pumpAndSettle();
+    expect(
+      controller.preferenceChanges.last,
+      isA<MapEntry<String, Object>>()
+          .having((entry) => entry.key, 'key', 'themePreset')
+          .having((entry) => entry.value, 'value', 'nightSwim'),
+    );
+    expect(tester.takeException(), isNull);
+  }, variant: phones);
+
+  testWidgets('phone settings offers one feedback entry', (tester) async {
+    await _pumpApp(tester, _FakeController(), size: const Size(390, 844));
+    await tester.tap(find.byKey(const Key('phone-tab-settings')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Send feedback'), 200);
+    expect(find.text('Send feedback'), findsOneWidget);
+    expect(find.text('Report a problem'), findsNothing);
+    await tester.scrollUntilVisible(find.text('Open source licenses'), 200);
+    expect(find.text('Export diagnostics'), findsNothing);
+  }, variant: phones);
+
+  testWidgets('phone search opens from the header button', (tester) async {
+    final controller = _FakeController();
+    await _pumpApp(tester, controller, size: const Size(390, 844));
+    await tester.tap(find.byKey(const Key('inbox-search-button')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('inbox-search')), 'Bob');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('conversation-first-alice')), findsNothing);
+    expect(find.byKey(const Key('conversation-second-bob')), findsOneWidget);
+    await tester.tap(find.byTooltip('Close search'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('inbox-search')), findsNothing);
+    expect(find.byKey(const Key('conversation-first-alice')), findsOneWidget);
+  }, variant: phones);
+
+  testWidgets('phone swipe right marks a conversation unread', (tester) async {
+    final controller = _FakeController();
+    await _pumpApp(tester, controller, size: const Size(390, 844));
+    await tester.drag(
+      find.byKey(const Key('conversation-first-alice')),
+      const Offset(90, 0),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Unread'));
+    await tester.pumpAndSettle();
+    expect(
+      controller.unreadChanges.single.key,
+      controller.conversations.first.route,
+    );
+    expect(controller.unreadChanges.single.value, isTrue);
+  }, variant: phones);
+
+  testWidgets('phone favourites appear as a pinned row above the list', (
+    tester,
+  ) async {
+    final controller = _FakeController();
+    await controller.setFavorite(controller.conversations.first.route, true);
+    await _pumpApp(tester, controller, size: const Size(390, 844));
+    expect(find.byKey(const Key('favorite-first-alice')), findsOneWidget);
+    expect(find.byKey(const Key('conversation-first-alice')), findsNothing);
+    await tester.tap(find.byKey(const Key('favorite-first-alice')));
+    await tester.pumpAndSettle();
+    expect(controller.selectedRoute, controller.conversations.first.route);
+  }, variant: phones);
+
+  testWidgets('phone long press on a message offers reply and reactions', (
+    tester,
+  ) async {
+    const route = ConversationRoute('first', 'alice');
+    final controller = _FakeController(
+      canReply: true,
+      canReact: true,
+      messages: {
+        route: [
+          MessageRecord(
+            id: 'm1',
+            route: route,
+            body: 'Lunch at noon?',
+            timestamp: DateTime(2026, 11, 4),
+            isOutgoing: false,
+          ),
+        ],
+      },
+    );
+    await _pumpApp(tester, controller, size: const Size(390, 844));
+    await tester.tap(find.byKey(const Key('conversation-first-alice')));
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.text('Lunch at noon?'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reply'));
+    await tester.pumpAndSettle();
+    expect(controller.draftFor(route)?.replyToMessageId, 'm1');
+
+    await tester.longPress(find.text('Lunch at noon?').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('React with 👍'));
+    await tester.pumpAndSettle();
+    expect(controller.reactionCalls.single.emoji, '👍');
+    expect(tester.takeException(), isNull);
+  }, variant: phones);
+
+  testWidgets('phone attach menu picks photos or files', (tester) async {
+    final controller = _FakeController();
+    await _pumpApp(tester, controller, size: const Size(390, 844));
+    await tester.tap(find.byKey(const Key('conversation-first-alice')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Attach'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getCenter(find.byKey(const Key('attach-files'))).dy,
+      lessThan(tester.getCenter(find.byKey(const Key('attach-photos'))).dy),
+    );
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
+    expect(
+      find.text(
+        ios
+            ? 'Documents from iCloud Drive or this iPhone'
+            : 'Documents from this phone or the cloud',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining(ios ? 'the cloud' : 'iPhone'), findsNothing);
+    await tester.tap(find.byKey(const Key('attach-photos')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Attach'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('attach-files')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Attach'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Close attach menu'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('attach-photos')), findsNothing);
+    expect(controller.stagedAttachments, [true, false]);
+    expect(tester.takeException(), isNull);
+  }, variant: phones);
 
   testWidgets(
     'phone chat header counts other unread chats and opens chat info',
@@ -4434,232 +4241,192 @@ void main() {
       expect(find.byKey(const Key('chat-info-button')), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
-    variant: TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    }),
+    variant: phones,
   );
 
-  testWidgets(
-    'phone long press peeks a chat and runs its actions',
-    (tester) async {
-      final alice = const ConversationRoute('first', 'alice');
-      final controller = _FakeController(
-        messages: {
-          alice: [
-            MessageRecord(
-              id: 'm1',
-              route: alice,
-              body: 'Lunch at noon?',
-              timestamp: DateTime(2026, 11, 4, 11),
-              isOutgoing: false,
-            ),
-          ],
-        },
-      );
-      await _pumpApp(tester, controller, size: const Size(390, 844));
-      await tester.longPress(find.byKey(const Key('conversation-first-alice')));
-      await tester.pumpAndSettle();
-      expect(find.text('Lunch at noon?'), findsWidgets);
-      expect(
-        DefaultTextStyle.of(tester.element(find.text('Lunch at noon?').last))
-            .style
-            .decoration,
-        isNot(TextDecoration.underline),
-      );
-      await tester.tap(find.byKey(const Key('peek-favorite')));
-      await tester.pumpAndSettle();
-      expect(controller.preferencesFor(alice).isFavorite, isTrue);
-      expect(find.byKey(const Key('peek-favorite')), findsNothing);
-      await tester.longPress(find.byKey(const Key('conversation-second-bob')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('peek-hide')));
-      await tester.pumpAndSettle();
-      expect(
-        controller
-            .preferencesFor(const ConversationRoute('second', 'bob'))
-            .hiddenAt,
-        isNotNull,
-      );
-      expect(tester.takeException(), isNull);
-    },
-    variant: TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    }),
-  );
-
-  testWidgets(
-    'phone chat actions open without a chat preview',
-    (tester) async {
-      final alice = const ConversationRoute('first', 'alice');
-      final controller = _FakeController(
-        messages: {
-          alice: [
-            MessageRecord(
-              id: 'm1',
-              route: alice,
-              body: 'Lunch at noon?',
-              timestamp: DateTime(2026, 11, 4, 11),
-              isOutgoing: false,
-            ),
-          ],
-        },
-      );
-      await _pumpApp(tester, controller, size: const Size(390, 844));
-      await tester.tap(find.byKey(const Key('conversation-first-alice')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Conversation actions'));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('peek-unread')), findsOneWidget);
-      expect(find.text('Lunch at noon?'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('peek-unread')));
-      await tester.pumpAndSettle();
-      expect(controller.unreadChanges.single.value, isTrue);
-      expect(tester.takeException(), isNull);
-    },
-    variant: TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    }),
-  );
-
-  testWidgets(
-    'phone composer previews a staged photo',
-    (tester) async {
-      final route = const ConversationRoute('first', 'alice');
-      final photo =
-          File('${Directory.systemTemp.createTempSync('draft').path}/IMG_1.png')
-            ..writeAsBytesSync(
-              base64Decode(
-                'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
-              ),
-            );
-      final controller = _FakeController();
-      controller._drafts[route] = DraftRecord(
-        route: route,
-        body: '',
-        revision: 1,
-        attachments: [
-          AttachmentRecord(
-            id: 'staged',
-            kind: 'image',
-            fileName: 'IMG_1.png',
-            localPath: photo.path,
+  testWidgets('phone long press peeks a chat and runs its actions', (
+    tester,
+  ) async {
+    final alice = const ConversationRoute('first', 'alice');
+    final controller = _FakeController(
+      messages: {
+        alice: [
+          MessageRecord(
+            id: 'm1',
+            route: alice,
+            body: 'Lunch at noon?',
+            timestamp: DateTime(2026, 11, 4, 11),
+            isOutgoing: false,
           ),
         ],
-      );
-      await _pumpApp(tester, controller, size: const Size(390, 844));
-      await tester.tap(find.byKey(const Key('conversation-first-alice')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('draft-photo-preview')), findsOneWidget);
-      expect(find.byTooltip('Remove IMG_1.png'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-    variant: TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    }),
-  );
+      },
+    );
+    await _pumpApp(tester, controller, size: const Size(390, 844));
+    await tester.longPress(find.byKey(const Key('conversation-first-alice')));
+    await tester.pumpAndSettle();
+    expect(find.text('Lunch at noon?'), findsWidgets);
+    expect(
+      DefaultTextStyle.of(tester.element(find.text('Lunch at noon?').last))
+          .style
+          .decoration,
+      isNot(TextDecoration.underline),
+    );
+    await tester.tap(find.byKey(const Key('peek-favorite')));
+    await tester.pumpAndSettle();
+    expect(controller.preferencesFor(alice).isFavorite, isTrue);
+    expect(find.byKey(const Key('peek-favorite')), findsNothing);
+    await tester.longPress(find.byKey(const Key('conversation-second-bob')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('peek-hide')));
+    await tester.pumpAndSettle();
+    expect(
+      controller
+          .preferencesFor(const ConversationRoute('second', 'bob'))
+          .hiddenAt,
+      isNotNull,
+    );
+    expect(tester.takeException(), isNull);
+  }, variant: phones);
 
-  testWidgets(
-    'phone contacts group by letter and edit on a full page',
-    (tester) async {
-      final controller = _FakeController(
-        contacts: [
-          ContactRecord(
-            id: 'ana',
-            displayName: 'Ana Lopez',
-            identities: [IdentityLink('first', 'ana')],
-          ),
-          ContactRecord(
-            id: 'maya',
-            displayName: 'Maya Chen',
-            identities: [IdentityLink('first', 'maya')],
+  testWidgets('phone chat actions open without a chat preview', (tester) async {
+    final alice = const ConversationRoute('first', 'alice');
+    final controller = _FakeController(
+      messages: {
+        alice: [
+          MessageRecord(
+            id: 'm1',
+            route: alice,
+            body: 'Lunch at noon?',
+            timestamp: DateTime(2026, 11, 4, 11),
+            isOutgoing: false,
           ),
         ],
-      );
-      await _pumpApp(tester, controller, size: const Size(390, 844));
-      await tester.tap(find.byKey(const Key('phone-tab-contacts')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('contacts-letter-A')), findsOneWidget);
-      expect(find.byKey(const Key('contacts-letter-M')), findsOneWidget);
-      expect(find.byTooltip('Message Maya Chen'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('contact-maya')));
-      await tester.pumpAndSettle();
-      expect(find.text('Remove contact'), findsOneWidget);
-      expect(find.text('Message on WhatsApp'), findsOneWidget);
-      expect(find.widgetWithText(TextFormField, 'Maya Chen'), findsNothing);
-      expect(
-        tester.testTextInput.isVisible,
-        isFalse,
-        reason: 'Opening a contact must not raise the keyboard.',
-      );
-      await tester.tap(find.byTooltip('Edit name'));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Maya Chen'),
-        'Maya C.',
-      );
-      await tester.tap(find.byKey(const Key('contact-save')));
-      await tester.pumpAndSettle();
-      expect(controller.savedContacts.single.displayName, 'Maya C.');
-      expect(find.text('Remove contact'), findsNothing);
-      expect(tester.takeException(), isNull);
-    },
-    variant: TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    }),
-  );
+      },
+    );
+    await _pumpApp(tester, controller, size: const Size(390, 844));
+    await tester.tap(find.byKey(const Key('conversation-first-alice')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Conversation actions'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('peek-unread')), findsOneWidget);
+    expect(find.text('Lunch at noon?'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('peek-unread')));
+    await tester.pumpAndSettle();
+    expect(controller.unreadChanges.single.value, isTrue);
+    expect(tester.takeException(), isNull);
+  }, variant: phones);
 
-  testWidgets(
-    'tablet inbox opens filters from the header',
-    (tester) async {
-      final controller = _FakeController();
-      await _pumpApp(tester, controller, size: const Size(1200, 900));
-      final button = tester.getRect(find.byTooltip('Filter'));
-      await tester.tap(find.byTooltip('Filter'));
-      await tester.pumpAndSettle();
-      expect(
-        tester.getRect(find.byKey(const Key('filter-unread'))).top,
-        greaterThan(button.bottom),
-      );
-      await tester.tap(find.byKey(const Key('filter-unread')));
-      await tester.pumpAndSettle();
-      await tester.tapAt(const Offset(1150, 850));
-      await tester.pumpAndSettle();
-      expect(find.byTooltip('Clear filters'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-    variant: TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    }),
-  );
+  testWidgets('phone composer previews a staged photo', (tester) async {
+    final route = const ConversationRoute('first', 'alice');
+    final photo =
+        File('${Directory.systemTemp.createTempSync('draft').path}/IMG_1.png')
+          ..writeAsBytesSync(
+            base64Decode(
+              'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+            ),
+          );
+    final controller = _FakeController();
+    controller._drafts[route] = DraftRecord(
+      route: route,
+      body: '',
+      revision: 1,
+      attachments: [
+        AttachmentRecord(
+          id: 'staged',
+          kind: 'image',
+          fileName: 'IMG_1.png',
+          localPath: photo.path,
+        ),
+      ],
+    );
+    await _pumpApp(tester, controller, size: const Size(390, 844));
+    await tester.tap(find.byKey(const Key('conversation-first-alice')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('draft-photo-preview')), findsOneWidget);
+    expect(find.byTooltip('Remove IMG_1.png'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  }, variant: phones);
 
-  testWidgets(
-    'phone text size reaches pages opened from the inbox',
-    (tester) async {
-      final controller = _FakeController()
-        ..currentPreferences = const PreferencesRecord(textSize: 'large');
-      await _pumpApp(tester, controller, size: const Size(390, 844));
-      await tester.tap(find.byKey(const Key('conversation-first-alice')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('chat-info-button')));
-      await tester.pumpAndSettle();
-      expect(
-        MediaQuery.textScalerOf(
-          tester.element(find.byTooltip('Close chat info')),
-        ).scale(10),
-        closeTo(11.5, .001),
-      );
-    },
-    variant: TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    }),
-  );
+  testWidgets('phone contacts group by letter and edit on a full page', (
+    tester,
+  ) async {
+    final controller = _FakeController(
+      contacts: [
+        ContactRecord(
+          id: 'ana',
+          displayName: 'Ana Lopez',
+          identities: [IdentityLink('first', 'ana')],
+        ),
+        ContactRecord(
+          id: 'maya',
+          displayName: 'Maya Chen',
+          identities: [IdentityLink('first', 'maya')],
+        ),
+      ],
+    );
+    await _pumpApp(tester, controller, size: const Size(390, 844));
+    await tester.tap(find.byKey(const Key('phone-tab-contacts')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('contacts-letter-A')), findsOneWidget);
+    expect(find.byKey(const Key('contacts-letter-M')), findsOneWidget);
+    expect(find.byTooltip('Message Maya Chen'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('contact-maya')));
+    await tester.pumpAndSettle();
+    expect(find.text('Remove contact'), findsOneWidget);
+    expect(find.text('Message on WhatsApp'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'Maya Chen'), findsNothing);
+    expect(
+      tester.testTextInput.isVisible,
+      isFalse,
+      reason: 'Opening a contact must not raise the keyboard.',
+    );
+    await tester.tap(find.byTooltip('Edit name'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Maya Chen'),
+      'Maya C.',
+    );
+    await tester.tap(find.byKey(const Key('contact-save')));
+    await tester.pumpAndSettle();
+    expect(controller.savedContacts.single.displayName, 'Maya C.');
+    expect(find.text('Remove contact'), findsNothing);
+    expect(tester.takeException(), isNull);
+  }, variant: phones);
+
+  testWidgets('tablet inbox opens filters from the header', (tester) async {
+    final controller = _FakeController();
+    await _pumpApp(tester, controller, size: const Size(1200, 900));
+    final button = tester.getRect(find.byTooltip('Filter'));
+    await tester.tap(find.byTooltip('Filter'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(find.byKey(const Key('filter-unread'))).top,
+      greaterThan(button.bottom),
+    );
+    await tester.tap(find.byKey(const Key('filter-unread')));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(1150, 850));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Clear filters'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  }, variant: phones);
+
+  testWidgets('phone text size reaches pages opened from the inbox', (
+    tester,
+  ) async {
+    final controller = _FakeController()
+      ..currentPreferences = const PreferencesRecord(textSize: 'large');
+    await _pumpApp(tester, controller, size: const Size(390, 844));
+    await tester.tap(find.byKey(const Key('conversation-first-alice')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('chat-info-button')));
+    await tester.pumpAndSettle();
+    expect(
+      MediaQuery.textScalerOf(tester.element(find.byTooltip('Close chat info')))
+          .scale(10),
+      closeTo(11.5, .001),
+    );
+  }, variant: phones);
 
   testWidgets('phone text size keeps the system nonlinear scaling', (
     tester,
@@ -4683,71 +4450,61 @@ void main() {
     expect(scaler.scale(34), closeTo(34 * 1.3 * 1.15, .001));
   }, variant: TargetPlatformVariant({TargetPlatform.android}));
 
-  testWidgets(
-    'phone contacts sort case-insensitively under one heading',
-    (tester) async {
-      final controller = _FakeController(
-        contacts: [
-          ContactRecord(
-            id: 'alice',
-            displayName: 'Alice',
-            identities: const [IdentityLink('first', 'alice')],
-          ),
-          ContactRecord(
-            id: 'zed',
-            displayName: 'Zed',
-            identities: const [IdentityLink('first', 'zed')],
-          ),
-          ContactRecord(
-            id: 'adam',
-            displayName: 'adam',
-            identities: const [IdentityLink('first', 'adam')],
-          ),
-          ContactRecord(
-            id: 'number',
-            displayName: '42 Club',
-            identities: const [IdentityLink('first', 'club')],
-          ),
-        ],
-      );
-      await _pumpApp(tester, controller, size: const Size(390, 844));
-      await tester.tap(find.byKey(const Key('phone-tab-contacts')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('contacts-letter-A')), findsOneWidget);
-      double top(String id) => tester.getTopLeft(find.byKey(Key(id))).dy;
-      expect(top('contact-adam'), lessThan(top('contact-alice')));
-      expect(top('contact-alice'), lessThan(top('contact-zed')));
-      expect(top('contact-zed'), lessThan(top('contact-number')));
-      expect(tester.takeException(), isNull);
-    },
-    variant: TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    }),
-  );
+  testWidgets('phone contacts sort case-insensitively under one heading', (
+    tester,
+  ) async {
+    final controller = _FakeController(
+      contacts: [
+        ContactRecord(
+          id: 'alice',
+          displayName: 'Alice',
+          identities: const [IdentityLink('first', 'alice')],
+        ),
+        ContactRecord(
+          id: 'zed',
+          displayName: 'Zed',
+          identities: const [IdentityLink('first', 'zed')],
+        ),
+        ContactRecord(
+          id: 'adam',
+          displayName: 'adam',
+          identities: const [IdentityLink('first', 'adam')],
+        ),
+        ContactRecord(
+          id: 'number',
+          displayName: '42 Club',
+          identities: const [IdentityLink('first', 'club')],
+        ),
+      ],
+    );
+    await _pumpApp(tester, controller, size: const Size(390, 844));
+    await tester.tap(find.byKey(const Key('phone-tab-contacts')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('contacts-letter-A')), findsOneWidget);
+    double top(String id) => tester.getTopLeft(find.byKey(Key(id))).dy;
+    expect(top('contact-adam'), lessThan(top('contact-alice')));
+    expect(top('contact-alice'), lessThan(top('contact-zed')));
+    expect(top('contact-zed'), lessThan(top('contact-number')));
+    expect(tester.takeException(), isNull);
+  }, variant: phones);
 
-  testWidgets(
-    'an inbox of only favourites shows no empty state',
-    (tester) async {
-      final controller = _FakeController();
-      await controller.setFavorite(
-        const ConversationRoute('first', 'alice'),
-        true,
-      );
-      await controller.setFavorite(
-        const ConversationRoute('second', 'bob'),
-        true,
-      );
-      await _pumpApp(tester, controller, size: const Size(390, 844));
-      expect(find.byKey(const Key('favorite-first-alice')), findsOneWidget);
-      expect(find.text('Your inbox starts here'), findsNothing);
-      expect(find.text('New conversations will appear here.'), findsNothing);
-    },
-    variant: TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    }),
-  );
+  testWidgets('an inbox of only favourites shows no empty state', (
+    tester,
+  ) async {
+    final controller = _FakeController();
+    await controller.setFavorite(
+      const ConversationRoute('first', 'alice'),
+      true,
+    );
+    await controller.setFavorite(
+      const ConversationRoute('second', 'bob'),
+      true,
+    );
+    await _pumpApp(tester, controller, size: const Size(390, 844));
+    expect(find.byKey(const Key('favorite-first-alice')), findsOneWidget);
+    expect(find.text('Your inbox starts here'), findsNothing);
+    expect(find.text('New conversations will appear here.'), findsNothing);
+  }, variant: phones);
 
   testWidgets(
     'phone feedback sends a screenshot through the feedback service',
@@ -4920,10 +4677,6 @@ void main() {
   });
 
   group('phone review findings', () {
-    final phones = TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    });
     const alice = ConversationRoute('first', 'alice');
 
     void semanticTap(WidgetTester tester, String label) =>
@@ -5316,41 +5069,35 @@ void main() {
     );
   });
 
-  testWidgets(
-    'phone accent colour overrides only the theme accent',
-    (tester) async {
-      final controller = _FakeController()
-        ..currentPreferences = const PreferencesRecord(
-          themePreset: 'nightSwim',
-          accentOverride: 0xc2185b,
-        );
-      await _pumpApp(tester, controller, size: const Size(390, 844));
-      final theme = Theme.of(tester.element(find.byType(InboxHome)));
-      expect(theme.colorScheme.primary, const Color(0xffc2185b));
-      expect(theme.colorScheme.onPrimary, Colors.white);
+  testWidgets('phone accent colour overrides only the theme accent', (
+    tester,
+  ) async {
+    final controller = _FakeController()
+      ..currentPreferences = const PreferencesRecord(
+        themePreset: 'nightSwim',
+        accentOverride: 0xc2185b,
+      );
+    await _pumpApp(tester, controller, size: const Size(390, 844));
+    final theme = Theme.of(tester.element(find.byType(InboxHome)));
+    expect(theme.colorScheme.primary, const Color(0xffc2185b));
+    expect(theme.colorScheme.onPrimary, Colors.white);
 
-      await tester.tap(find.byKey(const Key('phone-tab-settings')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Appearance'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel('Teal accent'));
-      await tester.tap(find.bySemanticsLabel('Theme accent'));
-      await tester.pump();
-      expect(controller.preferenceChanges.map((change) => change.value), [
-        0x00838f,
-        'theme',
-      ]);
-      expect(find.text('Night Swim'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-    variant: TargetPlatformVariant({
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    }),
-  );
+    await tester.tap(find.byKey(const Key('phone-tab-settings')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Appearance'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Teal accent'));
+    await tester.tap(find.bySemanticsLabel('Theme accent'));
+    await tester.pump();
+    expect(controller.preferenceChanges.map((change) => change.value), [
+      0x00838f,
+      'theme',
+    ]);
+    expect(find.text('Night Swim'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  }, variant: phones);
 
   group('desktop feedback', () {
-    final macOS = TargetPlatformVariant({TargetPlatform.macOS});
     final screenshot = base64Decode(
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGP4DwQACfsD/fteaysAAAAASUVORK5CYII=',
     );
