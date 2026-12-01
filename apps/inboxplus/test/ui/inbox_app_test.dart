@@ -47,6 +47,7 @@ void main() {
     TargetPlatform.android,
     TargetPlatform.iOS,
   });
+  const macOS = TargetPlatformVariant({TargetPlatform.macOS});
   const appleAccount = AccountRecord(
     id: 'imessage-local',
     platform: 'imessage',
@@ -261,7 +262,7 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     },
-    variant: TargetPlatformVariant({TargetPlatform.macOS}),
+    variant: macOS,
   );
 
   testWidgets('empty inbox offers account setup without sample conversations', (
@@ -308,7 +309,7 @@ void main() {
       disabledGroup.members.where((item) => item.label == 'Check for Updates…'),
       isEmpty,
     );
-  }, variant: TargetPlatformVariant({TargetPlatform.macOS}));
+  }, variant: macOS);
 
   testWidgets('phone opens a conversation and returns to the inbox', (
     tester,
@@ -482,7 +483,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ConnectAccountsDialog), findsNothing);
     expect(controller.cancelLoginCalls, 1);
-  }, variant: TargetPlatformVariant({TargetPlatform.macOS}));
+  }, variant: macOS);
 
   testWidgets(
     'desktop contact cards expose exact unlink and move actions at minimum size',
@@ -853,7 +854,7 @@ void main() {
     expect(controller.startedConversations.single.key, 'imessage-local');
     expect(controller.startedConversations.single.value, '+14155550101');
     expect(controller.sentDrafts, isEmpty);
-  }, variant: TargetPlatformVariant({TargetPlatform.macOS}));
+  }, variant: macOS);
 
   testWidgets(
     'new message refreshes Contacts access and preserves manual entry',
@@ -900,7 +901,7 @@ void main() {
       expect(controller.startedConversations, isEmpty);
       expect(controller.sentDrafts, isEmpty);
     },
-    variant: TargetPlatformVariant({TargetPlatform.macOS}),
+    variant: macOS,
   );
 
   testWidgets(
@@ -958,7 +959,7 @@ void main() {
       expect(controller.startedConversations, isEmpty);
       expect(tester.takeException(), isNull);
     },
-    variant: TargetPlatformVariant({TargetPlatform.macOS}),
+    variant: macOS,
   );
 
   testWidgets(
@@ -2702,7 +2703,7 @@ void main() {
       expect(find.textContaining('ignored=query'), findsNothing);
       expect(tester.takeException(), isNull);
     },
-    variant: TargetPlatformVariant({TargetPlatform.macOS}),
+    variant: macOS,
   );
 
   testWidgets('Reel quote navigation reveals an offscreen original', (
@@ -2756,7 +2757,7 @@ void main() {
     expect(tester.getCenter(original).dy, inInclusiveRange(60, 600));
     expect(controller.revealedMessages.single.messageId, 'original');
     expect(tester.takeException(), isNull);
-  }, variant: TargetPlatformVariant({TargetPlatform.macOS}));
+  }, variant: macOS);
 
   testWidgets(
     'outgoing messages label sending, sent, not sent and unconfirmed apart',
@@ -2861,7 +2862,7 @@ void main() {
       expect(controller.sentDrafts, isEmpty);
       expect(tester.takeException(), isNull);
     },
-    variant: TargetPlatformVariant({TargetPlatform.macOS}),
+    variant: macOS,
   );
 
   testWidgets(
@@ -2917,7 +2918,7 @@ void main() {
       ));
       expect(tester.takeException(), isNull);
     },
-    variant: TargetPlatformVariant({TargetPlatform.macOS}),
+    variant: macOS,
   );
 
   testWidgets(
@@ -3088,7 +3089,7 @@ void main() {
     expect(colors.toSet(), hasLength(3));
     expect(colors.every((color) => color >= 0 && color <= 0xffffff), isTrue);
     expect(tester.takeException(), isNull);
-  }, variant: TargetPlatformVariant({TargetPlatform.macOS}));
+  }, variant: macOS);
 
   testWidgets('desktop retention picker names its setting and saves a choice', (
     tester,
@@ -3129,7 +3130,7 @@ void main() {
     expect(controller.preferenceChanges.single.key, 'messageRetentionDays');
     expect(controller.preferenceChanges.single.value, 30);
     handle.dispose();
-  }, variant: TargetPlatformVariant({TargetPlatform.macOS}));
+  }, variant: macOS);
 
   testWidgets(
     'desktop denied notifications show the system warning and preserve disabled choices',
@@ -3185,7 +3186,7 @@ void main() {
       );
       expect(controller.preferenceChanges, isEmpty);
     },
-    variant: TargetPlatformVariant({TargetPlatform.macOS}),
+    variant: macOS,
   );
 
   testWidgets(
@@ -3230,7 +3231,7 @@ void main() {
         isTrue,
       );
     },
-    variant: TargetPlatformVariant({TargetPlatform.macOS}),
+    variant: macOS,
   );
 
   for (final status in [
@@ -3331,7 +3332,7 @@ void main() {
       expect(toggle.onChanged, isNotNull);
       expect(controller.preferenceChanges, isEmpty);
     },
-    variant: TargetPlatformVariant({TargetPlatform.macOS}),
+    variant: macOS,
   );
 
   testWidgets(
@@ -3448,7 +3449,7 @@ void main() {
       expect(controller.selectedRoute, route);
       expect(tester.takeException(), isNull);
     },
-    variant: TargetPlatformVariant({TargetPlatform.macOS}),
+    variant: macOS,
   );
 
   testWidgets('desktop network filters list only networks with chats', (
@@ -3465,7 +3466,7 @@ void main() {
     expect(find.widgetWithText(TextButton, 'WhatsApp'), findsOneWidget);
     expect(find.widgetWithText(TextButton, 'Telegram'), findsOneWidget);
     expect(find.widgetWithText(TextButton, 'iMessage'), findsNothing);
-  }, variant: TargetPlatformVariant({TargetPlatform.macOS}));
+  }, variant: macOS);
 
   testWidgets('desktop network filters narrow linked person conversations', (
     tester,
@@ -3513,7 +3514,7 @@ void main() {
     );
     expect(find.byKey(const Key('message-composer')), findsOneWidget);
     expect(tester.takeException(), isNull);
-  }, variant: TargetPlatformVariant({TargetPlatform.macOS}));
+  }, variant: macOS);
 
   testWidgets(
     'desktop rename keeps the name on failure and saves without losing identities',
@@ -3552,7 +3553,7 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     },
-    variant: TargetPlatformVariant({TargetPlatform.macOS}),
+    variant: macOS,
   );
 
   testWidgets(
@@ -5097,7 +5098,6 @@ void main() {
   }, variant: phones);
 
   group('desktop feedback', () {
-    final macOS = TargetPlatformVariant({TargetPlatform.macOS});
     final screenshot = base64Decode(
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGP4DwQACfsD/fteaysAAAAASUVORK5CYII=',
     );
