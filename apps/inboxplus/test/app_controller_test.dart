@@ -1986,54 +1986,62 @@ void main() {
     }
   });
 
-  test('feedback always attaches sanitized diagnostics and keeps the optional image', () async {
-    const accountCount = 400;
-    for (var index = 0; index < accountCount; index++) {
-      await store.saveAccount(
-        AccountRecord(
-          id: 'private-account-$index',
-          platform: 'whatsapp',
-          displayName: 'Private account display name',
-        ),
-      );
-    }
-    final submissions =
-        <({FeedbackDraft draft, Map<String, Object?> diagnostics})>[];
-    final app = await start(
-      engine: _FakeEngine(),
-      reconnect: false,
-      submitFeedback: (draft, diagnostics) async {
-        submissions.add((draft: draft, diagnostics: diagnostics));
-        return FeedbackReceipt(
-          issueUrl: Uri.parse('https://github.com/Tsha0/InboxPlus/issues/9'),
+  test(
+    'feedback always attaches sanitized diagnostics and keeps the optional image',
+    () async {
+      const accountCount = 400;
+      for (var index = 0; index < accountCount; index++) {
+        await store.saveAccount(
+          AccountRecord(
+            id: 'private-account-$index',
+            platform: 'whatsapp',
+            displayName: 'Private account display name',
+          ),
         );
-      },
-    );
-    final image = Uint8List.fromList([1, 2, 3]);
-    final receipt = await app.sendFeedback(
-      FeedbackDraft(kind: FeedbackKind.bug, text: 'Crash', image: image),
-    );
-    await app.sendFeedback(
-      const FeedbackDraft(kind: FeedbackKind.praise, text: 'Thanks'),
-    );
-    expect(
-      receipt.issueUrl,
-      Uri.parse('https://github.com/Tsha0/InboxPlus/issues/9'),
-    );
-    final exported = jsonDecode(app.diagnosticsJson()) as Map<String, dynamic>;
-    expect(exported['accounts'], hasLength(accountCount));
-    final diagnostics = {
-      ...exported,
-      'accounts': [
-        {'platform': 'whatsapp', 'connected': false, 'count': accountCount},
-      ],
-    };
-    expect(utf8.encode(jsonEncode(diagnostics)).length, lessThan(16 * 1024));
-    expect(submissions.first.diagnostics, diagnostics);
-    expect(submissions.first.draft.image, image);
-    expect(submissions.last.diagnostics, diagnostics);
-    expect(submissions.last.draft.image, isNull);
-  });
+      }
+      final submissions =
+          <({FeedbackDraft draft, Map<String, Object?> diagnostics})>[];
+      final app = await start(
+        engine: _FakeEngine(),
+        reconnect: false,
+        submitFeedback: (draft, diagnostics) async {
+          submissions.add((draft: draft, diagnostics: diagnostics));
+          return FeedbackReceipt(
+            issueUrl: Uri.parse('https://github.com/Tsha0/InboxPlus/issues/9'),
+          );
+        },
+      );
+      final image = Uint8List.fromList([1, 2, 3]);
+      final receipt = await app.sendFeedback(
+        FeedbackDraft(kind: FeedbackKind.bug, text: 'Crash', image: image),
+      );
+      await app.sendFeedback(
+        const FeedbackDraft(kind: FeedbackKind.praise, text: 'Thanks'),
+      );
+      expect(
+        receipt.issueUrl,
+        Uri.parse('https://github.com/Tsha0/InboxPlus/issues/9'),
+      );
+      final exported =
+          jsonDecode(app.diagnosticsJson()) as Map<String, dynamic>;
+      expect(exported['accounts'], hasLength(accountCount));
+      final diagnostics = {
+        ...exported,
+        'accounts': [
+          {'platform': 'whatsapp', 'connected': false, 'count': accountCount},
+        ],
+      };
+      expect(utf8.encode(jsonEncode(diagnostics)).length, lessThan(16 * 1024));
+      expect(submissions.first.diagnostics, diagnostics);
+      expect(submissions.first.draft.image, image);
+      expect(submissions.last.diagnostics, diagnostics);
+      expect(submissions.last.draft.image, isNull);
+    },
+    // The 400 account writes share the machine with the widget suite. Windows
+    // CI has exceeded the default 30-second limit, which then leaves the
+    // database file locked for the next test's cleanup.
+    timeout: const Timeout(Duration(minutes: 2)),
+  );
 
   test(
     'a feedback failure reaches the caller without an app-wide error',
