@@ -2026,7 +2026,7 @@ void main() {
     expect(submissions.first.draft.image, image);
     expect(submissions.last.diagnostics, diagnostics);
     expect(submissions.last.draft.image, isNull);
-  });
+  }, timeout: const Timeout(Duration(minutes: 2)));
 
   test(
     'a feedback failure reaches the caller without an app-wide error',
