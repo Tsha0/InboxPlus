@@ -14,6 +14,8 @@ import 'package:inboxplus/ui/inbox_ui_controller.dart';
 import 'package:inboxplus_storage/inboxplus_storage.dart';
 import 'package:path/path.dart' as p;
 
+import 'fixture_message.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -1036,12 +1038,11 @@ void main() {
       await seed(secondRoute);
       for (final route in [firstRoute, secondRoute]) {
         await store.saveMessage(
-          MessageRecord(
+          fixtureMessage(
+            route,
             id: 'message',
-            route: route,
             body: 'Fixture',
             timestamp: instant,
-            isOutgoing: false,
             senderId: 'author',
           ),
         );
@@ -1165,12 +1166,11 @@ void main() {
   test('unconfirmed and duplicate reaction requests do not create optimistic counts', () async {
     await seed(firstRoute);
     await store.saveMessage(
-      MessageRecord(
+      fixtureMessage(
+        firstRoute,
         id: 'message',
-        route: firstRoute,
         body: 'Fixture',
         timestamp: instant,
-        isOutgoing: false,
       ),
     );
     final response = Completer<Map<String, Object?>>();
@@ -1194,12 +1194,11 @@ void main() {
       await seed(secondRoute);
       for (final route in [firstRoute, secondRoute]) {
         await store.saveMessage(
-          MessageRecord(
+          fixtureMessage(
+            route,
             id: 'original',
-            route: route,
             body: 'Original in ${route.accountId}',
             timestamp: instant,
-            isOutgoing: false,
             senderId: 'sender-${route.accountId}',
           ),
         );
@@ -1445,12 +1444,10 @@ void main() {
       await seed(secondRoute, platform: 'instagram');
       for (final route in [firstRoute, secondRoute]) {
         await store.saveMessage(
-          MessageRecord(
+          fixtureMessage(
+            route,
             id: 'reel',
-            route: route,
-            body: '',
             timestamp: instant.subtract(const Duration(minutes: 60)),
-            isOutgoing: false,
             senderName: 'Sharer',
             attachments: [
               AttachmentRecord(
@@ -1465,22 +1462,20 @@ void main() {
         );
         for (var index = 0; index < 55; index++) {
           await store.saveMessage(
-            MessageRecord(
+            fixtureMessage(
+              route,
               id: 'm$index',
-              route: route,
               body: 'Later message',
               timestamp: instant.subtract(Duration(minutes: 55 - index)),
-              isOutgoing: false,
             ),
           );
         }
         await store.saveMessage(
-          MessageRecord(
+          fixtureMessage(
+            route,
             id: 'reply',
-            route: route,
             body: 'Response',
             timestamp: instant,
-            isOutgoing: false,
             replyToMessageId: 'reel',
           ),
         );
@@ -1542,12 +1537,11 @@ void main() {
   test('older Reel quotes refresh after edits and target arrivals', () async {
     await seed(firstRoute, platform: 'instagram');
     await store.saveMessage(
-      MessageRecord(
+      fixtureMessage(
+        firstRoute,
         id: 'reply',
-        route: firstRoute,
         body: 'Response',
         timestamp: instant,
-        isOutgoing: false,
         replyToMessageId: 'reel',
       ),
     );
@@ -1954,13 +1948,12 @@ void main() {
   test('diagnostics contain component counts without private account or message data', () async {
     await seed(firstRoute);
     await store.saveMessage(
-      MessageRecord(
+      fixtureMessage(
+        firstRoute,
         id: 'private-message-id',
-        route: firstRoute,
         body: 'PRIVATE_BODY https://example.test/private-attachment',
-        senderName: 'PRIVATE_PERSON',
         timestamp: instant,
-        isOutgoing: false,
+        senderName: 'PRIVATE_PERSON',
       ),
     );
     await store.saveDraft(firstRoute, 'PRIVATE_DRAFT');
@@ -2058,12 +2051,11 @@ void main() {
     () async {
       await seed(firstRoute);
       await store.saveMessage(
-        MessageRecord(
+        fixtureMessage(
+          firstRoute,
           id: 'three-days',
-          route: firstRoute,
           body: 'Recent enough initially',
           timestamp: instant.subtract(const Duration(days: 3)),
-          isOutgoing: false,
         ),
       );
       final app = await start(engine: _FakeEngine());
@@ -2221,12 +2213,11 @@ void main() {
     );
     for (final route in [firstRoute, secondRoute]) {
       await store.saveMessage(
-        MessageRecord(
+        fixtureMessage(
+          route,
           id: 'editable',
-          route: route,
           body: 'Original text',
           timestamp: instant,
-          isOutgoing: false,
           senderName: 'Fixture sender',
           attachments: const [attachment],
         ),
@@ -2836,12 +2827,11 @@ void main() {
       await source.parent.create(recursive: true);
       await source.writeAsBytes([0, 255, 42, 13, 10]);
       await store.saveMessage(
-        MessageRecord(
+        fixtureMessage(
+          firstRoute,
           id: 'received-file',
-          route: firstRoute,
           body: 'Synthetic attachment',
           timestamp: instant,
-          isOutgoing: false,
           attachments: [
             AttachmentRecord(
               id: 'file',
@@ -2970,12 +2960,11 @@ void main() {
             'received-file',
           ))!;
           await store.saveMessage(
-            MessageRecord(
+            fixtureMessage(
+              message.route,
               id: message.id,
-              route: message.route,
               body: message.body,
               timestamp: message.timestamp,
-              isOutgoing: false,
               attachments: [
                 AttachmentRecord(
                   id: 'file',
@@ -3018,12 +3007,10 @@ void main() {
     }) async {
       await seed(firstRoute, platform: 'instagram');
       await store.saveMessage(
-        MessageRecord(
+        fixtureMessage(
+          firstRoute,
           id: 'photo-message',
-          route: firstRoute,
-          body: '',
           timestamp: instant,
-          isOutgoing: false,
           attachments: [
             AttachmentRecord(
               id: 'photo',
@@ -3149,12 +3136,11 @@ void main() {
       final download = await File.fromUri(media.uri.resolve('download'))
           .writeAsString('x');
       await store.saveMessage(
-        MessageRecord(
+        fixtureMessage(
+          firstRoute,
           id: 'with-download',
-          route: firstRoute,
           body: 'Synthetic attachment',
           timestamp: instant,
-          isOutgoing: false,
           attachments: [
             AttachmentRecord(
               id: 'file',
@@ -3544,12 +3530,11 @@ void main() {
   test('disconnect keeps history and drafts and stays paused until an explicit reconnect', () async {
     await seed(firstRoute);
     await store.saveMessage(
-      MessageRecord(
+      fixtureMessage(
+        firstRoute,
         id: 'retained',
-        route: firstRoute,
         body: 'Synthetic history',
         timestamp: instant,
-        isOutgoing: false,
       ),
     );
     await store.saveDraft(firstRoute, 'Keep this unsent draft');
@@ -3784,12 +3769,11 @@ void main() {
   test('missing native messaging leaves encrypted cached history and drafts usable', () async {
     await seed(firstRoute);
     await store.saveMessage(
-      MessageRecord(
+      fixtureMessage(
+        firstRoute,
         id: 'cached-message',
-        route: firstRoute,
         body: 'Cached history',
         timestamp: instant,
-        isOutgoing: false,
       ),
     );
     await store.saveDraft(firstRoute, 'Saved draft');
