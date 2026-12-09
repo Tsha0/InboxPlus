@@ -1981,19 +1981,20 @@ void main() {
 
   test('feedback always attaches sanitized diagnostics and keeps the optional image', () async {
     const accountCount = 400;
-    for (var index = 0; index < accountCount; index++) {
-      await store.saveAccount(
-        AccountRecord(
-          id: 'private-account-$index',
-          platform: 'whatsapp',
-          displayName: 'Private account display name',
-        ),
-      );
-    }
+    // One transaction. No connector, so refresh does not connect each account.
+    await store.importLegacy(
+      accounts: [
+        for (var index = 0; index < accountCount; index++)
+          AccountRecord(
+            id: 'private-account-$index',
+            platform: 'whatsapp',
+            displayName: 'Private account display name',
+          ),
+      ],
+    );
     final submissions =
         <({FeedbackDraft draft, Map<String, Object?> diagnostics})>[];
     final app = await start(
-      engine: _FakeEngine(),
       reconnect: false,
       submitFeedback: (draft, diagnostics) async {
         submissions.add((draft: draft, diagnostics: diagnostics));
@@ -2026,7 +2027,7 @@ void main() {
     expect(submissions.first.draft.image, image);
     expect(submissions.last.diagnostics, diagnostics);
     expect(submissions.last.draft.image, isNull);
-  }, timeout: const Timeout(Duration(minutes: 2)));
+  });
 
   test(
     'a feedback failure reaches the caller without an app-wide error',
