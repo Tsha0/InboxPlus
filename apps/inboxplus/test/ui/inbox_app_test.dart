@@ -26,6 +26,8 @@ import 'package:inboxplus/ui/inbox_ui_controller.dart';
 import 'package:inboxplus_storage/inboxplus_storage.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../fixture_message.dart';
+
 void main() {
   const appleAccount = AccountRecord(
     id: 'imessage-local',
@@ -1381,12 +1383,11 @@ void main() {
     final controller = _FakeController(
       messages: {
         route: [
-          MessageRecord(
+          fixtureMessage(
+            route,
             id: 'attachment-message',
-            route: route,
             body: 'The itinerary is attached.',
             timestamp: DateTime(2026, 11, 4, 12),
-            isOutgoing: false,
             attachments: const [
               AttachmentRecord(
                 id: 'itinerary',
@@ -1683,12 +1684,11 @@ void main() {
       final controller = _FakeController(
         messages: {
           route: [
-            MessageRecord(
+            fixtureMessage(
+              route,
               id: 'file-message',
-              route: route,
               body: 'Here is the itinerary.',
               timestamp: DateTime(2026, 11, 5),
-              isOutgoing: false,
               attachments: const [
                 AttachmentRecord(
                   id: 'itinerary',
@@ -1731,12 +1731,10 @@ void main() {
       final controller = _FakeController(
         messages: {
           route: [
-            MessageRecord(
+            fixtureMessage(
+              route,
               id: 'multiple-files',
-              route: route,
-              body: '',
               timestamp: DateTime(2026, 11, 5),
-              isOutgoing: false,
               attachments: const [
                 AttachmentRecord(
                   id: 'ready',
@@ -1787,12 +1785,10 @@ void main() {
     _FakeController remoteImage() => _FakeController(
       messages: {
         route: [
-          MessageRecord(
+          fixtureMessage(
+            route,
             id: 'photo-message',
-            route: route,
-            body: '',
             timestamp: DateTime(2026, 11, 5),
-            isOutgoing: false,
             attachments: const [
               AttachmentRecord(
                 id: 'photo',
@@ -1856,12 +1852,10 @@ void main() {
       final controller = _FakeController(
         messages: {
           route: [
-            MessageRecord(
+            fixtureMessage(
+              route,
               id: 'image-message',
-              route: route,
-              body: '',
               timestamp: DateTime(2026, 11, 5),
-              isOutgoing: false,
               attachments: const [
                 AttachmentRecord(
                   id: 'image',
@@ -1909,12 +1903,10 @@ void main() {
       final controller = _FakeController(
         messages: {
           route: [
-            MessageRecord(
+            fixtureMessage(
+              route,
               id: 'local-message',
-              route: route,
-              body: '',
               timestamp: DateTime(2026, 11, 5),
-              isOutgoing: false,
               attachments: const [
                 AttachmentRecord(
                   id: 'local-file',
@@ -1982,12 +1974,11 @@ void main() {
           ],
           messages: {
             route: [
-              MessageRecord(
+              fixtureMessage(
+                route,
                 id: 'shared-reel',
-                route: route,
                 body: 'From our trip',
                 timestamp: DateTime(2026, 11, 4),
-                isOutgoing: false,
                 attachments: [
                   AttachmentRecord(
                     id: 'reel',
@@ -2037,12 +2028,11 @@ void main() {
         ],
         messages: {
           route: [
-            MessageRecord(
+            fixtureMessage(
+              route,
               id: 'shared-post',
-              route: route,
               body: 'Fixture caption',
               timestamp: DateTime(2026, 11, 9),
-              isOutgoing: false,
               attachments: const [
                 AttachmentRecord(
                   id: 'preview',
@@ -2098,12 +2088,10 @@ void main() {
           ],
           messages: {
             route: [
-              MessageRecord(
+              fixtureMessage(
+                route,
                 id: 'shared-reel',
-                route: route,
-                body: '',
                 timestamp: DateTime(2026, 11, 9),
-                isOutgoing: false,
                 attachments: const [
                   AttachmentRecord(
                     id: 'preview',
@@ -2163,12 +2151,11 @@ void main() {
       ],
       messages: {
         route: [
-          MessageRecord(
+          fixtureMessage(
+            route,
             id: 'media',
-            route: route,
-            body: '',
             timestamp: DateTime(2026, 11, 16),
-            isOutgoing: true,
+            outgoing: true,
             attachments: const [
               AttachmentRecord(
                 id: 'media/first/preview',
@@ -2232,12 +2219,10 @@ void main() {
       final controller = _FakeController(
         messages: {
           route: [
-            MessageRecord(
+            fixtureMessage(
+              route,
               id: 'shared-post',
-              route: route,
-              body: '',
               timestamp: DateTime(2026, 11, 4),
-              isOutgoing: false,
               attachments: const [
                 AttachmentRecord(
                   id: 'missing',
@@ -2655,12 +2640,10 @@ void main() {
           messages: {
             route: [
               for (final id in ['A', 'B'])
-                MessageRecord(
+                fixtureMessage(
+                  route,
                   id: 'reel-$id',
-                  route: route,
-                  body: '',
                   timestamp: DateTime(2026, 11, 5),
-                  isOutgoing: false,
                   senderName: 'Alex',
                   attachments: [
                     AttachmentRecord(
@@ -2673,12 +2656,12 @@ void main() {
                   ],
                 ),
               for (final id in ['A', 'B', 'missing'])
-                MessageRecord(
+                fixtureMessage(
+                  route,
                   id: 'reply-$id',
-                  route: route,
                   body: 'Response $id',
                   timestamp: DateTime(2026, 11, 5, 1),
-                  isOutgoing: id == 'B',
+                  outgoing: id == 'B',
                   replyToMessageId: 'reel-$id',
                 ),
             ],
@@ -2734,12 +2717,11 @@ void main() {
       final controller = _FakeController(
         messages: {
           route: [
-            MessageRecord(
+            fixtureMessage(
+              route,
               id: 'reel',
-              route: route,
-              body: '',
               timestamp: DateTime(2026, 11, 5),
-              isOutgoing: true,
+              outgoing: true,
               attachments: [
                 const AttachmentRecord(
                   id: 'preview',
@@ -2755,28 +2737,25 @@ void main() {
                 ),
               ],
             ),
-            MessageRecord(
+            fixtureMessage(
+              route,
               id: 'text',
-              route: route,
               body: 'Original text',
               timestamp: DateTime(2026, 11, 5),
-              isOutgoing: false,
               senderName: 'Alex',
             ),
-            MessageRecord(
+            fixtureMessage(
+              route,
               id: 'reply-reel',
-              route: route,
               body: 'Reel response',
               timestamp: DateTime(2026, 11, 5, 1),
-              isOutgoing: false,
               replyToMessageId: 'reel',
             ),
-            MessageRecord(
+            fixtureMessage(
+              route,
               id: 'reply-text',
-              route: route,
               body: 'Text response',
               timestamp: DateTime(2026, 11, 5, 1),
-              isOutgoing: false,
               replyToMessageId: 'text',
             ),
           ],
@@ -2807,12 +2786,10 @@ void main() {
     final controller = _FakeController(
       messages: {
         route: [
-          MessageRecord(
+          fixtureMessage(
+            route,
             id: 'original',
-            route: route,
-            body: '',
             timestamp: DateTime(2026, 11, 5),
-            isOutgoing: false,
             attachments: [
               const AttachmentRecord(
                 id: 'reel',
@@ -2823,19 +2800,17 @@ void main() {
             ],
           ),
           for (var index = 0; index < 45; index++)
-            MessageRecord(
+            fixtureMessage(
+              route,
               id: 'later-$index',
-              route: route,
               body: 'Later message $index',
               timestamp: DateTime(2026, 11, 5, 1),
-              isOutgoing: false,
             ),
-          MessageRecord(
+          fixtureMessage(
+            route,
             id: 'reply',
-            route: route,
             body: 'Response to the early Reel',
             timestamp: DateTime(2026, 11, 5, 2),
-            isOutgoing: false,
             replyToMessageId: 'original',
           ),
         ],
@@ -2858,12 +2833,12 @@ void main() {
     (tester) async {
       const route = ConversationRoute('first', 'alice');
       MessageRecord outgoing(String id, int hour, DeliveryState state) =>
-          MessageRecord(
+          fixtureMessage(
+            route,
             id: id,
-            route: route,
             body: 'Body $id',
             timestamp: DateTime(2026, 11, 5, hour),
-            isOutgoing: true,
+            outgoing: true,
             deliveryState: state,
           );
       final controller = _FakeController(
@@ -2908,19 +2883,18 @@ void main() {
         canReply: true,
         messages: {
           route: [
-            MessageRecord(
+            fixtureMessage(
+              route,
               id: 'original',
-              route: route,
               body: 'Original message',
               timestamp: DateTime(2026, 11, 5),
-              isOutgoing: false,
             ),
-            MessageRecord(
+            fixtureMessage(
+              route,
               id: 'pending',
-              route: route,
               body: 'Pending message',
               timestamp: DateTime(2026, 11, 5, 1),
-              isOutgoing: true,
+              outgoing: true,
               deliveryState: DeliveryState.pending,
             ),
           ],
@@ -2975,12 +2949,11 @@ void main() {
         ownReactionKeys: {'🎉'},
         messages: {
           route: [
-            MessageRecord(
+            fixtureMessage(
+              route,
               id: 'target',
-              route: route,
               body: 'React here',
               timestamp: DateTime(2026, 11, 5),
-              isOutgoing: false,
             ),
           ],
         },
@@ -3033,12 +3006,11 @@ void main() {
         canReact: true,
         messages: {
           route: [
-            MessageRecord(
+            fixtureMessage(
+              route,
               id: 'target',
-              route: route,
               body: 'Choose an emoji',
               timestamp: DateTime(2026, 11, 5),
-              isOutgoing: false,
             ),
           ],
         },
@@ -3126,12 +3098,11 @@ void main() {
         canReact: true,
         messages: {
           route: [
-            MessageRecord(
+            fixtureMessage(
+              route,
               id: 'target',
-              route: route,
               body: 'Phone reaction',
               timestamp: DateTime(2026, 11, 5),
-              isOutgoing: false,
             ),
           ],
         },
@@ -3529,12 +3500,11 @@ void main() {
       final controller = _FakeController(
         messages: {
           route: [
-            MessageRecord(
+            fixtureMessage(
+              route,
               id: 'ticket',
-              route: route,
               body: 'Meet at the station',
               timestamp: DateTime(2026, 11, 4, 12),
-              isOutgoing: false,
             ),
           ],
         },
@@ -4082,21 +4052,20 @@ void main() {
       final controller = _FakeController(
         messages: {
           alice: [
-            MessageRecord(
+            fixtureMessage(
+              alice,
               id: 'a1',
-              route: alice,
               body: 'Are you around?',
               timestamp: DateTime(2026, 11, 4),
-              isOutgoing: false,
             ),
           ],
           bob: [
-            MessageRecord(
+            fixtureMessage(
+              bob,
               id: 'b1',
-              route: bob,
               body: 'Talk soon',
               timestamp: DateTime(2026, 11, 4),
-              isOutgoing: true,
+              outgoing: true,
             ),
           ],
         },
@@ -4320,12 +4289,11 @@ void main() {
         canReact: true,
         messages: {
           route: [
-            MessageRecord(
+            fixtureMessage(
+              route,
               id: 'm1',
-              route: route,
               body: 'Lunch at noon?',
               timestamp: DateTime(2026, 11, 4),
-              isOutgoing: false,
             ),
           ],
         },
@@ -4447,12 +4415,11 @@ void main() {
       final controller = _FakeController(
         messages: {
           alice: [
-            MessageRecord(
+            fixtureMessage(
+              alice,
               id: 'm1',
-              route: alice,
               body: 'Lunch at noon?',
               timestamp: DateTime(2026, 11, 4, 11),
-              isOutgoing: false,
             ),
           ],
         },
@@ -4496,12 +4463,11 @@ void main() {
       final controller = _FakeController(
         messages: {
           alice: [
-            MessageRecord(
+            fixtureMessage(
+              alice,
               id: 'm1',
-              route: alice,
               body: 'Lunch at noon?',
               timestamp: DateTime(2026, 11, 4, 11),
-              isOutgoing: false,
             ),
           ],
         },
@@ -5040,12 +5006,11 @@ void main() {
         canReply: true,
         messages: {
           alice: [
-            MessageRecord(
+            fixtureMessage(
+              alice,
               id: 'm1',
-              route: alice,
               body: 'Lunch tomorrow at noon',
               timestamp: DateTime(2026, 11, 4, 11),
-              isOutgoing: false,
             ),
           ],
         },
@@ -5084,12 +5049,11 @@ void main() {
         canReact: true,
         messages: {
           alice: [
-            MessageRecord(
+            fixtureMessage(
+              alice,
               id: 'm1',
-              route: alice,
               body: 'Hello',
               timestamp: DateTime(2026, 11, 4, 11),
-              isOutgoing: false,
             ),
           ],
         },
@@ -5109,12 +5073,11 @@ void main() {
       final controller = _FakeController(
         messages: {
           alice: [
-            MessageRecord(
+            fixtureMessage(
+              alice,
               id: 'm1',
-              route: alice,
               body: 'Files',
               timestamp: DateTime(2026, 11, 4, 11),
-              isOutgoing: false,
               attachments: [
                 for (var i = 1; i <= 8; i++)
                   AttachmentRecord(
@@ -5156,12 +5119,10 @@ void main() {
       final controller = _FakeController(
         messages: {
           alice: [
-            MessageRecord(
+            fixtureMessage(
+              alice,
               id: 'm1',
-              route: alice,
-              body: '',
               timestamp: DateTime(2026, 11, 4, 11),
-              isOutgoing: false,
               attachments: const [
                 AttachmentRecord(
                   id: 'remote',
@@ -5871,12 +5832,12 @@ void main() {
   });
 }
 
-MessageRecord _failedMessage(ConversationRoute route) => MessageRecord(
+MessageRecord _failedMessage(ConversationRoute route) => fixtureMessage(
+  route,
   id: 'uncertain',
-  route: route,
   body: 'A message to check',
   timestamp: DateTime(2026, 11, 4),
-  isOutgoing: true,
+  outgoing: true,
   deliveryState: DeliveryState.failed,
 );
 
