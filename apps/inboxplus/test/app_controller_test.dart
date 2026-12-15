@@ -49,6 +49,21 @@ void main() {
     );
   }
 
+  Future<void> seedSharedIdentity(String title) async {
+    await seed(firstRoute);
+    await seed(secondRoute, platform: 'telegram');
+    for (final route in [firstRoute, secondRoute]) {
+      await store.saveConversation(
+        ConversationRecord(
+          route: route,
+          title: title,
+          identityId: 'shared',
+          latestActivity: instant,
+        ),
+      );
+    }
+  }
+
   Future<AppController> start({
     _FakeEngine? engine,
     String profileName = 'default',
@@ -747,18 +762,7 @@ void main() {
   );
 
   test('accepted cross-network suggestion persists once without connecting accounts', () async {
-    await seed(firstRoute);
-    await seed(secondRoute, platform: 'telegram');
-    for (final route in [firstRoute, secondRoute]) {
-      await store.saveConversation(
-        ConversationRecord(
-          route: route,
-          title: 'José Chen',
-          identityId: 'shared',
-          latestActivity: instant,
-        ),
-      );
-    }
+    await seedSharedIdentity('José Chen');
     final app = await start();
     final suggestion = app.contactSuggestions.single;
     expect(app.contacts, isEmpty);
@@ -788,18 +792,7 @@ void main() {
   test(
     'stale contact suggestion cannot replace an existing person link',
     () async {
-      await seed(firstRoute);
-      await seed(secondRoute, platform: 'telegram');
-      for (final route in [firstRoute, secondRoute]) {
-        await store.saveConversation(
-          ConversationRecord(
-            route: route,
-            title: 'Alex Chen',
-            identityId: 'shared',
-            latestActivity: instant,
-          ),
-        );
-      }
+      await seedSharedIdentity('Alex Chen');
       final app = await start();
       final suggestion = app.contactSuggestions.single;
       await app.linkIdentity(
@@ -815,18 +808,7 @@ void main() {
   test(
     'failed suggestion save rolls back every link and allows a retry',
     () async {
-      await seed(firstRoute);
-      await seed(secondRoute, platform: 'telegram');
-      for (final route in [firstRoute, secondRoute]) {
-        await store.saveConversation(
-          ConversationRecord(
-            route: route,
-            title: 'Alex Chen',
-            identityId: 'shared',
-            latestActivity: instant,
-          ),
-        );
-      }
+      await seedSharedIdentity('Alex Chen');
       final app = await start();
       final suggestion = app.contactSuggestions.single;
       await store.saveContact(
